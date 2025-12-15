@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Button?>
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            minHeight="550.0" minWidth="850.0"
+            fx:controller="agh.ics.oop.presenter.SimulationPresenter">
+    <top>
+        <VBox spacing="10" alignment="CENTER" style="-fx-padding: 10">
+            <TextField fx:id="movesTextField" text="f b r l f f r r f f" promptText="Enter moves"/>
+            <Label fx:id="moveInfoLabel" text="Simulation not started" textFill="dodgerblue"/>
+            <Button text="Start" onAction="#onSimulationStartClicked"/>
+        </VBox>
+    </top>
+
+    <center>
+        <Label fx:id="infoLabel"
+               text="All animals will be living here!"
+               textAlignment="JUSTIFY"
+               style="-fx-font-family: Monospaced"/>
+    </center>
+</BorderPane>

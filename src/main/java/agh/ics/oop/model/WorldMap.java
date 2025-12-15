@@ -1,0 +1,57 @@
+package agh.ics.oop.model;
+
+import java.util.Collection;
+import java.util.UUID;
+
+/**
+ * The interface responsible for interacting with the map of the world.
+ * Assumes that MoveDirection class is defined.
+ *
+ * @author apohllo, idzik, MrJujek
+ */
+public interface WorldMap<T, P> extends MoveValidator<P> {
+
+    /**
+     * Place a new animal on the map.
+     *
+     * @param object The object to be placed on the map.
+     * @throws IncorrectPositionException if the object cannot be placed at its position.
+     */
+    void place(T object) throws IncorrectPositionException;
+
+    /**
+     * Moves an object (if it is present on the map) according to specified direction.
+     * If the move is not possible, this method has no effect.
+     */
+    void move(T object, MoveDirection direction);
+
+    /**
+     * Return true if given position on the map is occupied. Should not be
+     * confused with canMoveTo since there might be empty positions where the object
+     * cannot move.
+     *
+     * @param position Position to check.
+     * @return True if the position is occupied.
+     */
+    boolean isOccupied(P position);
+
+    /**
+     * Return an object at a given position.
+     *
+     * @param position The position of the object.
+     * @return object or null if the position is not occupied.
+     */
+    T objectAt(P position);
+
+    /**
+     * @return a collection of all elements on the map.
+     */
+    Collection<T> getElements();
+
+    /**
+     * Returns the unique identifier of the map instance.
+     *
+     * @return the UUID of the map.
+     */
+    UUID getID();
+}
