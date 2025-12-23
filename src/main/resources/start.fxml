@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Button?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="agh.ics.oop.presenter.StartPresenter"
+      minHeight="400.0" minWidth="500.0">
+
+    <Label text="Simulation Configurator" style="-fx-font-size: 18px; -fx-font-weight: bold" />
+
+    <TextField fx:id="movesTextField" text="f b r l f f r r f f" promptText="Enter moves" />
+
+    <Button text="Start New Simulation" onAction="#onSimulationStartClicked" />
+</VBox>
+

@@ -45,6 +45,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     public void move(WorldElement element, MoveDirection direction) {
         if (element instanceof Animal animal) {
             Vector2d oldPosition = animal.getPosition();
+            MapDirection oldDirection = animal.getDirection();
 
             if (!animals.containsKey(oldPosition) || animals.get(oldPosition) != animal) {
                 return;
@@ -53,12 +54,15 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
             animal.move(direction, this);
 
             Vector2d newPosition = animal.getPosition();
+            MapDirection newDirection = animal.getDirection();
 
             if (!oldPosition.equals(newPosition)) {
                 animals.remove(oldPosition);
                 animals.put(newPosition, animal);
 
                 mapChanged("Moved animal from " + oldPosition + " to " + newPosition);
+            } else if (!oldDirection.equals(newDirection)) {
+                mapChanged("Animal turned from " + oldDirection + " to " + newDirection);
             }
         }
     }
@@ -84,6 +88,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
         return visualizer.draw(boundary.lowerLeft(), boundary.upperRight());
     }
 
+    @Override
     public abstract Boundary getCurrentBounds();
 
     @Override

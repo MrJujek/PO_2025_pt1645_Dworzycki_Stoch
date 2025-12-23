@@ -1,49 +1,144 @@
 package agh.ics.oop.presenter;
 
-import agh.ics.oop.OptionsParser;
 import agh.ics.oop.Simulation;
 import agh.ics.oop.model.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.VPos;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class SimulationPresenter implements MapChangeListener {
-    @FXML
-    private Label infoLabel;
+    private static final double CELL_WIDTH = 40.0;
+    private static final double CELL_HEIGHT = 40.0;
+
+    private static final double OFFSET = 40.0;
+
     @FXML
     private Label moveInfoLabel;
     @FXML
     private TextField movesTextField;
+    @FXML
+    private Canvas mapCanvas;
 
-    private WorldMap<?, ?> worldMap;
+    private WorldMap<WorldElement, Vector2d> worldMap;
+    private List<MoveDirection> directions;
 
-    public void setWorldMap(WorldMap<?, ?> worldMap) {
+    public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
     }
 
-    @FXML
-    private void onSimulationStartClicked() {
-        String movesArgs = movesTextField.getText();
-        String[] args = movesArgs.split(" ");
-        List<MoveDirection> directions = OptionsParser.parse(args);
+    public void setDirections(List<MoveDirection> directions) {
+        this.directions = directions;
+    }
 
+    public void runSimulation() {
         List<Vector2d> positions = List.of(new Vector2d(2, 2), new Vector2d(3, 4));
-        List<Animal> animals = positions.stream().map(Animal::new).toList();
+        List<WorldElement> animals = positions.stream().map(Animal::new).collect(Collectors.toList());
 
-        Simulation simulation = new Simulation(worldMap, animals, directions);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, directions);
 
         SimulationEngine engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
-
     }
 
+
     public void drawMap() {
-        if (worldMap != null) {
-            infoLabel.setText(worldMap.toString());
+        if (worldMap == null) {
+            return;
         }
+
+        Boundary bounds = worldMap.getCurrentBounds();
+        double minX = bounds.lowerLeft().getX();
+        double minY = bounds.lowerLeft().getY();
+        double maxX = bounds.upperRight().getX();
+        double maxY = bounds.upperRight().getY();
+
+        double cols = maxX - minX + 1;
+        double rows = maxY - minY + 1;
+
+        double mapWidth = cols * CELL_WIDTH + OFFSET;
+        double mapHeight = rows * CELL_HEIGHT + OFFSET;
+
+        mapCanvas.setWidth(mapWidth);
+        mapCanvas.setHeight(mapHeight);
+
+        GraphicsContext gc = mapCanvas.getGraphicsContext2D();
+
+        clearGrid(gc, mapWidth, mapHeight);
+        drawAxis(gc, minX, maxY, cols, rows);
+        drawGridLines(gc, mapWidth, mapHeight, cols, rows);
+        drawObjects(gc, minX, minY);
+    }
+
+    private void clearGrid(GraphicsContext gc, double width, double height) {
+        gc.setFill(Color.WHITE);
+        gc.fillRect(0,0,width,height);
+    }
+
+    private void drawAxis(GraphicsContext gc, double minX, double maxY, double cols, double rows) {
+        configureFont(gc, Color.BLACK);
+
+        for (int i = 0; i < cols; i++) {
+            double x = OFFSET + i * CELL_WIDTH + CELL_WIDTH / 2;
+            double y = OFFSET / 2;
+
+            int label = (int) (minX + i);
+            gc.fillText(Integer.toString(label), x, y);
+        }
+
+        for (int i = 0; i < rows; i++) {
+            double x = OFFSET / 2;
+            double y = OFFSET + i * CELL_HEIGHT + CELL_HEIGHT / 2;
+
+            int label = (int) (maxY - i);
+            gc.fillText(Integer.toString(label), x, y);
+        }
+
+        gc.fillText("y\\x", OFFSET / 2, OFFSET / 2);
+    }
+
+    private void drawGridLines(GraphicsContext gc, double width, double height, double cols, double rows) {
+        gc.setStroke(Color.GRAY);
+        gc.setLineWidth(1.);
+
+        for (int i = 0; i <= cols; i++) {
+            double x = i * CELL_WIDTH + OFFSET;
+            gc.strokeLine(x, OFFSET, x, height);
+        }
+
+        for (int i = 0; i <= rows; i++) {
+            double y = i * CELL_HEIGHT + OFFSET;
+            gc.strokeLine(OFFSET, y, width, y);
+        }
+    }
+
+    private void drawObjects(GraphicsContext gc, double minX, double minY) {
+        configureFont(gc, Color.RED);
+
+        for (WorldElement element : worldMap.getElements()) {
+            Vector2d position = element.getPosition();
+
+            double drawX = (position.getX() - minX) * CELL_WIDTH + OFFSET;
+            double drawY = (position.getY() - minY) * CELL_HEIGHT + OFFSET;
+
+            gc.fillText(element.toString(), drawX + CELL_WIDTH / 2, drawY + CELL_HEIGHT / 2);
+        }
+    }
+
+    private void configureFont(GraphicsContext gc, Color color) {
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setTextBaseline(VPos.CENTER);
+        gc.setFont(new Font("Monospaced", 16));
+        gc.setFill(color);
     }
 
     @Override

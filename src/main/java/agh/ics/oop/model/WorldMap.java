@@ -8,6 +8,9 @@ import java.util.UUID;
  * Assumes that MoveDirection class is defined.
  *
  * @author apohllo, idzik, MrJujek
+ *
+ * @param <T> The type of elements stored on the map.
+ * @param <P> The type of position used by the map.
  */
 public interface WorldMap<T, P> extends MoveValidator<P> {
 
@@ -54,4 +57,11 @@ public interface WorldMap<T, P> extends MoveValidator<P> {
      * @return the UUID of the map.
      */
     UUID getID();
+
+    /**
+     * Returns the current boundaries of the map.
+     *
+     * @return A {@link Boundary} object containing the lower-left and upper-right corners.
+     */
+    Boundary getCurrentBounds();
 }
