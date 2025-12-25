@@ -39,12 +39,11 @@ public class Simulation<T, P> implements Runnable {
             return;
         }
 
-        for (int index = 0; index < moves; index++) {
+        for (int index = 0; index < moves ; index++) {
 
-
-            T currentObject = this.objects.get(index % numberOfObjects);
-
-            this.map.move(currentObject);
+            for  (T object : this.objects) {
+                this.map.move(object);
+            }
 
             try {
                 Thread.sleep(500);
