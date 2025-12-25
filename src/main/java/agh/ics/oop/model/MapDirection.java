@@ -2,13 +2,13 @@ package agh.ics.oop.model;
 
 public enum MapDirection {
     NORTH("North", new Vector2d(0, 1)),
-    NORTHEAST("North", new Vector2d(1, 1)),
+    NORTHEAST("Northeast", new Vector2d(1, 1)),
     EAST("East", new Vector2d(1, 0)),
-    SOUTHEAST("East", new Vector2d(1, -1)),
+    SOUTHEAST("Southeast", new Vector2d(1, -1)),
     SOUTH("South", new Vector2d(0, -1)),
-    SOUTHWEST("South", new Vector2d(-1, -1)),
+    SOUTHWEST("Southwest", new Vector2d(-1, -1)),
     WEST("West", new Vector2d(-1, 0)),
-    NORTHWEST("West", new Vector2d(-1, 1));
+    NORTHWEST("Northwest", new Vector2d(-1, 1));
 
     final private String direction;
     final private Vector2d vector;
