@@ -42,7 +42,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     }
 
     @Override
-    public void move(WorldElement element, MoveDirection direction) {
+    public void move(WorldElement element) {
         if (element instanceof Animal animal) {
             Vector2d oldPosition = animal.getPosition();
             MapDirection oldDirection = animal.getDirection();
@@ -51,7 +51,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                 return;
             }
 
-            animal.move(direction, this);
+            animal.move(this);
 
             Vector2d newPosition = animal.getPosition();
             MapDirection newDirection = animal.getDirection();

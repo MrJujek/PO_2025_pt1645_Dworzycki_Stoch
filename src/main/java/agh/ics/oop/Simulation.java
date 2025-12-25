@@ -8,11 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Simulation<T, P> implements Runnable {
-    final private List<MoveDirection> moves;
+    final private int moves;
     final private List<T> objects;
     final private WorldMap<T, P> map;
 
-    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, List<MoveDirection> moves) {
+    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int moves) {
         this.moves = moves;
         this.map = map;
         this.objects = new ArrayList<>();
@@ -33,19 +33,18 @@ public class Simulation<T, P> implements Runnable {
 
     @Override
     public void run() {
-        int movesSize = moves.size();
         int numberOfObjects = this.objects.size();
 
-        if (movesSize == 0 || numberOfObjects == 0) {
+        if (moves == 0 || numberOfObjects == 0) {
             return;
         }
 
-        for (int index = 0; index < movesSize; index++) {
-            MoveDirection move = this.moves.get(index);
+        for (int index = 0; index < moves; index++) {
+
 
             T currentObject = this.objects.get(index % numberOfObjects);
 
-            this.map.move(currentObject, move);
+            this.map.move(currentObject);
 
             try {
                 Thread.sleep(500);
