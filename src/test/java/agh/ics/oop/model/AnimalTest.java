@@ -35,8 +35,8 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardToTheLeft() {
         //given
-        Genotyope genotyope = new Genotyope(new ArrayList<Integer>(List.of(6)));
-        Animal animal = new Animal(new Vector2d(0, 2),genotyope);
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(6)));
+        Animal animal = new Animal(new Vector2d(0, 2), genotype);
 
         //then
         animal.move(validator);
@@ -48,8 +48,8 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardUp() {
         //given
-        Genotyope genotyope = new Genotyope(new ArrayList<Integer>(List.of(2)));
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(0, 4),genotyope);
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(2)));
+        Animal animal = new Animal(MapDirection.WEST, new Vector2d(0, 4), genotype);
 
         //then
         animal.move(validator);
@@ -61,9 +61,9 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardToTheRight() {
         //given
-        Genotyope genotyope = new Genotyope(new ArrayList<Integer>(List.of(2)));
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(2)));
 
-        Animal animal = new Animal(new Vector2d(4, 2),genotyope);
+        Animal animal = new Animal(new Vector2d(4, 2), genotype);
 
         //then
         animal.move(validator);
@@ -75,8 +75,8 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardDown() {
         //given
-        Genotyope genotyope = new Genotyope(new ArrayList<Integer>(List.of(6)));
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 0),genotyope);
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(6)));
+        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 0), genotype);
 
         //then
         animal.move(validator);
@@ -89,8 +89,8 @@ class AnimalTest {
     @Test
     void turnAnimalAndMoveForward() {
         //given
-        Genotyope genotyope = new Genotyope(new ArrayList<Integer>(List.of(7)));
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 2),genotyope);
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(7)));
+        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 2), genotype);
 
         //then
         animal.move(validator);

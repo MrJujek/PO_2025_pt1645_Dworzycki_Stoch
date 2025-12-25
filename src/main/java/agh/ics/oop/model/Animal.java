@@ -3,29 +3,29 @@ package agh.ics.oop.model;
 public class Animal implements WorldElement {
     private MapDirection direction;
     private Vector2d position;
-    final private Genotyope genotyope;
+    final private Genotype genotype;
 
     public Animal() {
         this.direction = MapDirection.NORTH;
         this.position = new Vector2d(2, 2);
-        this.genotyope = new Genotyope(8);
+        this.genotype = new Genotype(8);
     }
 
     public Animal(Vector2d position) {
         this.direction = MapDirection.NORTH;
         this.position = position;
-        this.genotyope = new Genotyope(8);;
+        this.genotype = new Genotype(8);;
     }
-    public Animal(Vector2d position,Genotyope genotyope) {
+    public Animal(Vector2d position, Genotype genotype) {
         this.direction = MapDirection.NORTH;
         this.position = position;
-        this.genotyope = genotyope;
+        this.genotype = genotype;
     }
 
-    public Animal(MapDirection direction, Vector2d position,Genotyope genotyope) {
+    public Animal(MapDirection direction, Vector2d position, Genotype genotype) {
         this.direction = direction;
         this.position = position;
-        this.genotyope = genotyope;
+        this.genotype = genotype;
     }
 
     @Override
@@ -47,7 +47,7 @@ public class Animal implements WorldElement {
     }
 
     public void move(MoveValidator<Vector2d> validator) {
-        int nextGene = this.genotyope.getNextGene();
+        int nextGene = this.genotype.getNextGene();
         for(int i=0;i<nextGene;i++) {
             direction = direction.next();
         }

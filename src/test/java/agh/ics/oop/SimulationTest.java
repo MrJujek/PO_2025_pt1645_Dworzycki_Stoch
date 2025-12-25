@@ -6,7 +6,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -43,8 +42,8 @@ class SimulationTest {
     @Test
     void simulateOneAnimalWithMoves() {
         //given
-        Genotyope genotyope = new Genotyope(new ArrayList<Integer>(List.of(0,0,4,0)));
-        Animal animal = new Animal(new Vector2d(0, 0), genotyope);
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(0,0,4,0)));
+        Animal animal = new Animal(new Vector2d(0, 0), genotype);
         List<WorldElement> animals = new ArrayList<WorldElement>(List.of(animal));
 
         //when
@@ -79,9 +78,9 @@ class SimulationTest {
     @Test
     void testAnimalPlacementOnOccupiedPosition() {
         //given
-        Genotyope genotyope = new Genotyope(new ArrayList<>(List.of(0)));
-        Animal animal1 = new Animal(new Vector2d(2, 2), genotyope);
-        Animal animal2 = new Animal(new Vector2d(2, 2), genotyope);
+        Genotype genotype = new Genotype(new ArrayList<>(List.of(0)));
+        Animal animal1 = new Animal(new Vector2d(2, 2), genotype);
+        Animal animal2 = new Animal(new Vector2d(2, 2), genotype);
 
         List<WorldElement> animals = new ArrayList<>(List.of(animal1, animal2));
 
@@ -102,11 +101,11 @@ class SimulationTest {
     @Test
     void testAnimalsCannotOccupySamePositionAfterMove() {
         //given
-        Genotyope genotyope1 = new Genotyope(new ArrayList<>(List.of(0)));
-        Animal animal1 = new Animal(new Vector2d(2, 2), genotyope1);
+        Genotype genotype1 = new Genotype(new ArrayList<>(List.of(0)));
+        Animal animal1 = new Animal(new Vector2d(2, 2), genotype1);
 
-        Genotyope genotyope2 = new Genotyope(new ArrayList<>(List.of(4)));
-        Animal animal2 = new Animal(new Vector2d(2, 3), genotyope2);
+        Genotype genotype2 = new Genotype(new ArrayList<>(List.of(4)));
+        Animal animal2 = new Animal(new Vector2d(2, 3), genotype2);
 
         List<WorldElement> animals = new ArrayList<>(List.of(animal1, animal2));
 
