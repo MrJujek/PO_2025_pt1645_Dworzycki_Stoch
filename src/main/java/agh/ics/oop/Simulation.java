@@ -59,7 +59,7 @@ public class Simulation<T, P> implements Runnable {
             }
 
             try {
-                Thread.sleep(500);
+                Thread.sleep(5000);
             } catch (InterruptedException e) {
                 IO.println("Simulation interrupted");
                 break;

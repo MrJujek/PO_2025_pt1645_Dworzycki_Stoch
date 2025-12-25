@@ -1,7 +1,6 @@
 package agh.ics.oop.model;
 
 
-
 public class Animal implements WorldElement {
     private MapDirection direction;
     private Vector2d position;
@@ -9,7 +8,7 @@ public class Animal implements WorldElement {
     final private Genotype genotype;
 
     private int age = 0;
-    private final int dailyEnergyCost = 1;
+    private int dailyEnergyCost = 1;
 
     public Animal() {
         this.direction = MapDirection.NORTH;
@@ -22,6 +21,7 @@ public class Animal implements WorldElement {
         this.position = position;
         this.genotype = new Genotype(8);
     }
+
     public Animal(Vector2d position, Genotype genotype) {
         this.direction = MapDirection.NORTH;
         this.position = position;
@@ -33,6 +33,14 @@ public class Animal implements WorldElement {
         this.position = position;
         this.genotype = genotype;
         this.energy = energy;
+    }
+
+    public Animal(Vector2d position, Genotype genotype, int energy, int dailyEnergyCost) {
+        this.direction = MapDirection.NORTH;
+        this.position = position;
+        this.genotype = genotype;
+        this.energy = energy;
+        this.dailyEnergyCost = dailyEnergyCost;
     }
 
     public Animal(MapDirection direction, Vector2d position, Genotype genotype) {
@@ -68,17 +76,16 @@ public class Animal implements WorldElement {
     }
 
     public void move(MoveValidator<Vector2d> validator) {
-        this.energy -= this.dailyEnergyCost;
-        if (this.energy <= 0) {
-            return;
-        }
         int nextGene = this.genotype.getNextGene();
-        for(int i=0;i<nextGene;i++) {
+        for (int i = 0; i < nextGene; i++) {
             direction = direction.next();
         }
+
         Vector2d moveVector = direction.toUnitVector();
-        if(validator.canMoveTo(position.add(moveVector))) {
+        if (validator.canMoveTo(position.add(moveVector))) {
             this.position = position.add(moveVector);
         }
+
+        this.energy -= this.dailyEnergyCost;
     }
 }

@@ -13,13 +13,17 @@ import java.io.IOException;
 public class StartPresenter {
     @FXML
     private TextField movesTextField;
+    @FXML
+    private TextField initialEnergy;
+    @FXML
+    private TextField dailyEnergyCost;
 
     @FXML
     private void onSimulationStartClicked() {
         try {
             AbstractWorldMap map = new GrassField(10);
 
-            startSimulationWindow(map, Integer.parseInt(movesTextField.getText()));
+            startSimulationWindow(map, Integer.parseInt(movesTextField.getText()), Integer.parseInt(initialEnergy.getText()), Integer.parseInt(dailyEnergyCost.getText()));
 
         } catch (IllegalArgumentException e) {
             System.err.println("Error parsing moves: " + e.getMessage());
@@ -29,7 +33,7 @@ public class StartPresenter {
         }
     }
 
-    private void startSimulationWindow(AbstractWorldMap map, int moveCount) throws IOException{
+    private void startSimulationWindow(AbstractWorldMap map, int moveCount, int initialEnergy, int dailyEnergyCost) throws IOException{
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
         BorderPane viewRoot = loader.load();
@@ -38,6 +42,8 @@ public class StartPresenter {
 
         presenter.setWorldMap(map);
         presenter.setDaysCount(moveCount);
+        presenter.setInitialEnergy(initialEnergy);
+        presenter.setDailyEnergyCost(dailyEnergyCost);
 
         map.addObserver(presenter);
 

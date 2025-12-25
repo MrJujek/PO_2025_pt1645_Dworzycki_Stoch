@@ -14,6 +14,10 @@
 
     <TextField fx:id="movesTextField" text="500" promptText="Enter moves count" />
 
+    <TextField fx:id="initialEnergy" text="10" promptText="Enter initial energy" />
+
+    <TextField fx:id="dailyEnergyCost" text="1" promptText="Enter daily energy cost" />
+
     <Button text="Start New Simulation" onAction="#onSimulationStartClicked" />
 </VBox>
 
