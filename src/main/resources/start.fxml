@@ -12,7 +12,7 @@
 
     <Label text="Simulation Configurator" style="-fx-font-size: 18px; -fx-font-weight: bold" />
 
-    <TextField fx:id="movesTextField" text="f b r l f f r r f f" promptText="Enter moves" />
+    <TextField fx:id="movesTextField" text="500" promptText="Enter moves count" />
 
     <Button text="Start New Simulation" onAction="#onSimulationStartClicked" />
 </VBox>
