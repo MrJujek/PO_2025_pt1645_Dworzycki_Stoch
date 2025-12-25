@@ -37,7 +37,7 @@ public class StartPresenter {
         SimulationPresenter presenter = loader.getController();
 
         presenter.setWorldMap(map);
-        presenter.setMoveCount(moveCount);
+        presenter.setDaysCount(moveCount);
 
         map.addObserver(presenter);
 
