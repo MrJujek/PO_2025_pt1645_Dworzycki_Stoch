@@ -42,6 +42,17 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     }
 
     @Override
+    public void remove(WorldElement element) {
+        if (element instanceof Animal animal) {
+            Vector2d position = animal.getPosition();
+            if (animals.get(position).equals(animal)) {
+                animals.remove(position);
+                mapChanged("Removed animal at " + position);
+            }
+        }
+    }
+
+    @Override
     public void move(WorldElement element) {
         if (element instanceof Animal animal) {
             Vector2d oldPosition = animal.getPosition();

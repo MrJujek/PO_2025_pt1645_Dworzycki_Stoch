@@ -1,5 +1,6 @@
 package agh.ics.oop;
 
+import agh.ics.oop.model.Animal;
 import agh.ics.oop.model.IncorrectPositionException;
 import agh.ics.oop.model.MoveDirection;
 import agh.ics.oop.model.WorldMap;
@@ -8,12 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Simulation<T, P> implements Runnable {
-    final private int moves;
+    final private int simulationSpan;
     final private List<T> objects;
     final private WorldMap<T, P> map;
 
-    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int moves) {
-        this.moves = moves;
+    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan) {
+        this.simulationSpan = simulationSpan;
         this.map = map;
         this.objects = new ArrayList<>();
 
@@ -35,18 +36,30 @@ public class Simulation<T, P> implements Runnable {
     public void run() {
         int numberOfObjects = this.objects.size();
 
-        if (moves == 0 || numberOfObjects == 0) {
+        if (simulationSpan == 0 || numberOfObjects == 0) {
             return;
         }
 
-        for (int index = 0; index < moves ; index++) {
+        for (int day = 1; day <= simulationSpan; day++) {
+            List<T> deadObjects = new ArrayList<>();
+            for (T object : this.objects) {
+                if (object instanceof Animal animal && animal.isDead()) {
+                    this.map.remove(object);
+                    deadObjects.add(object);
+                }
+            }
+            this.objects.removeAll(deadObjects);
 
             for  (T object : this.objects) {
                 this.map.move(object);
+
+                if (object instanceof Animal animal) {
+                    animal.incrementAge();
+                }
             }
 
             try {
-                Thread.sleep(500);
+                Thread.sleep(5000);
             } catch (InterruptedException e) {
                 IO.println("Simulation interrupted");
                 break;

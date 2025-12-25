@@ -8,13 +8,11 @@ import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class SimulationPresenter implements MapChangeListener {
     private static final double CELL_WIDTH = 40.0;
@@ -25,26 +23,34 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private Label moveInfoLabel;
     @FXML
-    private TextField movesTextField;
-    @FXML
     private Canvas mapCanvas;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
-    private int DaysCount;
+    private int daysCount;
+    private int initialEnergy;
+    private int dailyEnergyCost;
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
     }
 
+    public void setInitialEnergy(int initialEnergy) {
+        this.initialEnergy = initialEnergy;
+    }
+
+    public void setDailyEnergyCost(int dailyEnergyCost) {
+        this.dailyEnergyCost = dailyEnergyCost;
+    }
+
     public void setDaysCount(int daysCount) {
-        this.DaysCount = daysCount;
+        this.daysCount = daysCount;
     }
 
     public void runSimulation() {
         List<Vector2d> positions = List.of(new Vector2d(2, 2), new Vector2d(3, 4));
-        List<WorldElement> animals = positions.stream().map(Animal::new).collect(Collectors.toList());
+        List<WorldElement> animals = List.of(new Animal(new Vector2d(2, 2), new Genotype(8), initialEnergy, dailyEnergyCost), new Animal(new Vector2d(3, 3), new Genotype(8), initialEnergy, dailyEnergyCost));
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, DaysCount);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, daysCount);
 
         SimulationEngine engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
@@ -81,7 +87,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     private void clearGrid(GraphicsContext gc, double width, double height) {
         gc.setFill(Color.WHITE);
-        gc.fillRect(0,0,width,height);
+        gc.fillRect(0, 0, width, height);
     }
 
     private void drawAxis(GraphicsContext gc, double minX, double maxY, double cols, double rows) {
