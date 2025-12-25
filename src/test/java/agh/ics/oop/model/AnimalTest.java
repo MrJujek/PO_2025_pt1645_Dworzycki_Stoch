@@ -3,6 +3,9 @@ package agh.ics.oop.model;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 class AnimalTest {
     private final MoveValidator<Vector2d> validator = new MoveValidator<>() {
         @Override
@@ -32,11 +35,11 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardToTheLeft() {
         //given
-        Animal animal = new Animal(new Vector2d(0, 2));
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(6)));
+        Animal animal = new Animal(new Vector2d(0, 2), genotype);
 
         //then
-        animal.move(MoveDirection.LEFT, validator);
-        animal.move(MoveDirection.FORWARD, validator);
+        animal.move(validator);
 
         //when
         Assertions.assertTrue(animal.isAt(new Vector2d(0, 2)));
@@ -45,11 +48,11 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardUp() {
         //given
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(0, 4));
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(2)));
+        Animal animal = new Animal(MapDirection.WEST, new Vector2d(0, 4), genotype);
 
         //then
-        animal.move(MoveDirection.RIGHT, validator);
-        animal.move(MoveDirection.FORWARD, validator);
+        animal.move(validator);
 
         //when
         Assertions.assertTrue(animal.isAt(new Vector2d(0, 4)));
@@ -58,11 +61,12 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardToTheRight() {
         //given
-        Animal animal = new Animal(new Vector2d(4, 2));
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(2)));
+
+        Animal animal = new Animal(new Vector2d(4, 2), genotype);
 
         //then
-        animal.move(MoveDirection.RIGHT, validator);
-        animal.move(MoveDirection.FORWARD, validator);
+        animal.move(validator);
 
         //when
         Assertions.assertTrue(animal.isAt(new Vector2d(4, 2)));
@@ -71,11 +75,12 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardDown() {
         //given
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 0));
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(6)));
+        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 0), genotype);
 
         //then
-        animal.move(MoveDirection.LEFT, validator);
-        animal.move(MoveDirection.FORWARD, validator);
+        animal.move(validator);
+
 
         //when
         Assertions.assertTrue(animal.isAt(new Vector2d(2, 0)));
@@ -84,26 +89,14 @@ class AnimalTest {
     @Test
     void turnAnimalAndMoveForward() {
         //given
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 2));
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(7)));
+        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 2), genotype);
 
         //then
-        animal.move(MoveDirection.LEFT, validator);
-        animal.move(MoveDirection.FORWARD, validator);
+        animal.move(validator);
 
         //when
-        Assertions.assertTrue(animal.isAt(new Vector2d(2, 1)));
+        Assertions.assertTrue(animal.isAt(new Vector2d(1, 1)));
     }
 
-    @Test
-    void turnAnimalAndMoveBackward() {
-        //given
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 2));
-
-        //then
-        animal.move(MoveDirection.LEFT, validator);
-        animal.move(MoveDirection.BACKWARD, validator);
-
-        //when
-        Assertions.assertTrue(animal.isAt(new Vector2d(2, 3)));
-    }
 }

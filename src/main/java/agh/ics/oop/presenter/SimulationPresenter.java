@@ -30,21 +30,21 @@ public class SimulationPresenter implements MapChangeListener {
     private Canvas mapCanvas;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
-    private List<MoveDirection> directions;
+    private int DaysCount;
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
     }
 
-    public void setDirections(List<MoveDirection> directions) {
-        this.directions = directions;
+    public void setDaysCount(int daysCount) {
+        this.DaysCount = daysCount;
     }
 
     public void runSimulation() {
         List<Vector2d> positions = List.of(new Vector2d(2, 2), new Vector2d(3, 4));
         List<WorldElement> animals = positions.stream().map(Animal::new).collect(Collectors.toList());
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, directions);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, DaysCount);
 
         SimulationEngine engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();

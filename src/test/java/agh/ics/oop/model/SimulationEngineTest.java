@@ -14,7 +14,6 @@ class SimulationEngineTest {
         //given
         int simulationCount = 100;
         List<Simulation<?, ?>> simulations = new ArrayList<>();
-        List<MoveDirection> moves = List.of(MoveDirection.FORWARD, MoveDirection.BACKWARD);
 
         AtomicInteger totalUpdates = new AtomicInteger(0);
 
@@ -24,7 +23,7 @@ class SimulationEngineTest {
             map.addObserver(((worldMap, message) -> totalUpdates.incrementAndGet()));
 
             List<WorldElement> animals = List.of(new Animal());
-            simulations.add(new Simulation<>(map, animals, moves));
+            simulations.add(new Simulation<>(map, animals, 2));
         }
 
         //then

@@ -1,9 +1,7 @@
 package agh.ics.oop.presenter;
 
-import agh.ics.oop.OptionsParser;
 import agh.ics.oop.model.AbstractWorldMap;
 import agh.ics.oop.model.GrassField;
-import agh.ics.oop.model.MoveDirection;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -11,7 +9,6 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.scene.layout.BorderPane;
 import java.io.IOException;
-import java.util.List;
 
 public class StartPresenter {
     @FXML
@@ -19,15 +16,10 @@ public class StartPresenter {
 
     @FXML
     private void onSimulationStartClicked() {
-        String movesArgs = movesTextField.getText();
-
         try {
-            String[] args = movesArgs.split(" ");
-            List<MoveDirection> directions = OptionsParser.parse(args);
-
             AbstractWorldMap map = new GrassField(10);
 
-            startSimulationWindow(map, directions);
+            startSimulationWindow(map, Integer.parseInt(movesTextField.getText()));
 
         } catch (IllegalArgumentException e) {
             System.err.println("Error parsing moves: " + e.getMessage());
@@ -37,7 +29,7 @@ public class StartPresenter {
         }
     }
 
-    private void startSimulationWindow(AbstractWorldMap map, List<MoveDirection> directions) throws IOException{
+    private void startSimulationWindow(AbstractWorldMap map, int moveCount) throws IOException{
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
         BorderPane viewRoot = loader.load();
@@ -45,7 +37,7 @@ public class StartPresenter {
         SimulationPresenter presenter = loader.getController();
 
         presenter.setWorldMap(map);
-        presenter.setDirections(directions);
+        presenter.setDaysCount(moveCount);
 
         map.addObserver(presenter);
 

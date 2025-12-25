@@ -8,6 +8,19 @@ class MapDirectionTest {
     void nextAfterNorth() {
         //give
         MapDirection dir = MapDirection.NORTH;
+        MapDirection expected = MapDirection.NORTHEAST;
+
+        //when
+        MapDirection next = dir.next();
+
+        //then
+        Assertions.assertEquals(expected, next);
+    }
+
+    @Test
+    void nextAfterNortheast() {
+        //give
+        MapDirection dir = MapDirection.NORTHEAST;
         MapDirection expected = MapDirection.EAST;
 
         //when
@@ -21,6 +34,19 @@ class MapDirectionTest {
     void nextAfterEast() {
         //give
         MapDirection dir = MapDirection.EAST;
+        MapDirection expected = MapDirection.SOUTHEAST;
+
+        //when
+        MapDirection next = dir.next();
+
+        //then
+        Assertions.assertEquals(expected, next);
+    }
+
+    @Test
+    void nextAfterSoutheast() {
+        //give
+        MapDirection dir = MapDirection.SOUTHEAST;
         MapDirection expected = MapDirection.SOUTH;
 
         //when
@@ -34,6 +60,18 @@ class MapDirectionTest {
     void nextAfterSouth() {
         //give
         MapDirection dir = MapDirection.SOUTH;
+        MapDirection expected = MapDirection.SOUTHWEST;
+
+        //when
+        MapDirection next = dir.next();
+
+        //then
+        Assertions.assertEquals(expected, next);
+    }
+    @Test
+    void nextAfterSouthwest() {
+        //give
+        MapDirection dir = MapDirection.SOUTHWEST;
         MapDirection expected = MapDirection.WEST;
 
         //when
@@ -42,11 +80,25 @@ class MapDirectionTest {
         //then
         Assertions.assertEquals(expected, next);
     }
+
 
     @Test
     void nextAfterWest() {
         //give
         MapDirection dir = MapDirection.WEST;
+        MapDirection expected = MapDirection.NORTHWEST;
+
+        //when
+        MapDirection next = dir.next();
+
+        //then
+        Assertions.assertEquals(expected, next);
+    }
+
+    @Test
+    void nextAfterNorthWest() {
+        //give
+        MapDirection dir = MapDirection.NORTHWEST;
         MapDirection expected = MapDirection.NORTH;
 
         //when
@@ -57,54 +109,108 @@ class MapDirectionTest {
     }
 
     @Test
-    void previousBeforeNorth() {
-        //give
+    void previousNorth() {
+        //given
         MapDirection dir = MapDirection.NORTH;
+        MapDirection expected = MapDirection.NORTHWEST;
+
+        //when
+        MapDirection result = dir.previous();
+
+        //then
+        Assertions.assertEquals(expected, result);
+    }
+
+    @Test
+    void previousNorthwest() {
+        //given
+        MapDirection dir = MapDirection.NORTHWEST;
         MapDirection expected = MapDirection.WEST;
 
         //when
-        MapDirection next = dir.previous();
+        MapDirection result = dir.previous();
 
         //then
-        Assertions.assertEquals(expected, next);
+        Assertions.assertEquals(expected, result);
     }
 
     @Test
-    void previousBeforeWest() {
-        //give
+    void previousWest() {
+        //given
         MapDirection dir = MapDirection.WEST;
+        MapDirection expected = MapDirection.SOUTHWEST;
+
+        //when
+        MapDirection result = dir.previous();
+
+        //then
+        Assertions.assertEquals(expected, result);
+    }
+
+    @Test
+    void previousSouthwest() {
+        //given
+        MapDirection dir = MapDirection.SOUTHWEST;
         MapDirection expected = MapDirection.SOUTH;
 
         //when
-        MapDirection next = dir.previous();
+        MapDirection result = dir.previous();
 
         //then
-        Assertions.assertEquals(expected, next);
+        Assertions.assertEquals(expected, result);
     }
 
     @Test
-    void previousBeforeSouth() {
-        //give
+    void previousSouth() {
+        //given
         MapDirection dir = MapDirection.SOUTH;
+        MapDirection expected = MapDirection.SOUTHEAST;
+
+        //when
+        MapDirection result = dir.previous();
+
+        //then
+        Assertions.assertEquals(expected, result);
+    }
+
+    @Test
+    void previousSoutheast() {
+        //given
+        MapDirection dir = MapDirection.SOUTHEAST;
         MapDirection expected = MapDirection.EAST;
 
         //when
-        MapDirection next = dir.previous();
+        MapDirection result = dir.previous();
 
         //then
-        Assertions.assertEquals(expected, next);
+        Assertions.assertEquals(expected, result);
     }
 
     @Test
-    void previousBeforeEast() {
-        //give
+    void previousEast() {
+        //given
         MapDirection dir = MapDirection.EAST;
+        MapDirection expected = MapDirection.NORTHEAST;
+
+        //when
+        MapDirection result = dir.previous();
+
+        //then
+        Assertions.assertEquals(expected, result);
+    }
+
+    @Test
+    void previousNortheast() {
+        //given
+        MapDirection dir = MapDirection.NORTHEAST;
         MapDirection expected = MapDirection.NORTH;
 
         //when
-        MapDirection next = dir.previous();
+        MapDirection result = dir.previous();
 
         //then
-        Assertions.assertEquals(expected, next);
+        Assertions.assertEquals(expected, result);
     }
+
+
 }
