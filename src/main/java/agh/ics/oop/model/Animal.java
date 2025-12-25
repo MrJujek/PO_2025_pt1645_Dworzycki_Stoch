@@ -8,6 +8,7 @@ public class Animal implements WorldElement {
     private int energy = 10;
     final private Genotype genotype;
 
+    private int age = 0;
     private final int dailyEnergyCost = 1;
 
     public Animal() {
@@ -60,6 +61,10 @@ public class Animal implements WorldElement {
 
     public boolean isDead() {
         return this.energy <= 0;
+    }
+
+    public void incrementAge() {
+        this.age++;
     }
 
     public void move(MoveValidator<Vector2d> validator) {
