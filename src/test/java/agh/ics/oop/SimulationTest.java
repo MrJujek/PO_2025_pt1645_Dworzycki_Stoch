@@ -43,7 +43,7 @@ class SimulationTest {
     @Test
     void simulateOneAnimalWithMoves() {
         //given
-        String[] args = {"f", "b", "r", "l", "f", "f", "r", "r", "f", "f", "f", "f", "f", "f", "f", "f"};
+        String[] args = {"f", "b", "r", "l", "f", "f", "r", "r","r","r", "f", "f", "f", "f", "f", "f", "f", "f"};
         List<MoveDirection> directions = OptionsParser.parse(args);
         List<WorldElement> animals = Stream.of(new Vector2d(2, 2)).map(Animal::new).collect(Collectors.toList());
 
@@ -55,6 +55,7 @@ class SimulationTest {
 
         //then
         Animal animal1 = (Animal) animalsAfterSimulation.getFirst();
+
 
         Assertions.assertTrue(animal1.isAt(new Vector2d(2, -4)));
         Assertions.assertEquals(MapDirection.SOUTH, animal1.getDirection());
@@ -80,10 +81,10 @@ class SimulationTest {
 
         Assertions.assertTrue(animal1.isAt(new Vector2d(2, 6)));
         Assertions.assertEquals(MapDirection.NORTH, animal1.getDirection());
-        Assertions.assertTrue(animal2.isAt(new Vector2d(3, 0)));
-        Assertions.assertEquals(MapDirection.EAST, animal2.getDirection());
-        Assertions.assertTrue(animal3.isAt(new Vector2d(8, 4)));
-        Assertions.assertEquals(MapDirection.EAST, animal3.getDirection());
+        Assertions.assertTrue(animal2.isAt(new Vector2d(3, 2)));
+        Assertions.assertEquals(MapDirection.NORTHEAST, animal2.getDirection());
+        Assertions.assertTrue(animal3.isAt(new Vector2d(8, 8)));
+        Assertions.assertEquals(MapDirection.NORTHEAST, animal3.getDirection());
     }
 
     @Test

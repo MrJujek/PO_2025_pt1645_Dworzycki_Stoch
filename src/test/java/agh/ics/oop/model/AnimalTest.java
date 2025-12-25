@@ -91,13 +91,13 @@ class AnimalTest {
         animal.move(MoveDirection.FORWARD, validator);
 
         //when
-        Assertions.assertTrue(animal.isAt(new Vector2d(2, 1)));
+        Assertions.assertTrue(animal.isAt(new Vector2d(1, 1)));
     }
 
     @Test
     void turnAnimalAndMoveBackward() {
         //given
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 2));
+        Animal animal = new Animal(MapDirection.SOUTHWEST, new Vector2d(2, 2));
 
         //then
         animal.move(MoveDirection.LEFT, validator);
