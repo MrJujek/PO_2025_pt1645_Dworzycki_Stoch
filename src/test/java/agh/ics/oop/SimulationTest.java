@@ -12,10 +12,11 @@ import java.util.stream.Stream;
 
 class SimulationTest {
     private AbstractWorldMap map;
+    private Simulation<WorldElement, Vector2d> simulation;
 
     @BeforeEach
     void setUp() {
-        map = new ClassicMap(10,10,10,0.8);
+        map = new ClassicMap(10, 10, 10, 0.8);
     }
 
     @Test
@@ -24,7 +25,7 @@ class SimulationTest {
         List<WorldElement> animals = Stream.of(new Vector2d(2, 2), new Vector2d(3, 4)).map(Animal::new).collect(Collectors.toList());
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 0,1);
+        simulation = new Simulation<>(map, animals, 0, 1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -42,12 +43,12 @@ class SimulationTest {
     @Test
     void simulateOneAnimalWithMoves() {
         //given
-        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(0,0,4,0)));
+        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(0, 0, 4, 0)));
         Animal animal = new Animal(new Vector2d(0, 0), genotype);
         List<WorldElement> animals = new ArrayList<WorldElement>(List.of(animal));
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 4,1);
+        simulation = new Simulation<>(map, animals, 4, 1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -66,7 +67,7 @@ class SimulationTest {
         List<WorldElement> animals = new ArrayList<>();
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 10,1);
+        simulation = new Simulation<>(map, animals, 10, 1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -78,49 +79,39 @@ class SimulationTest {
     @Test
     void AnimalPlacementOnOccupiedPosition() {
         //given
-        Genotype genotype = new Genotype(new ArrayList<>(List.of(0)));
-        Animal animal1 = new Animal(new Vector2d(2, 2), genotype);
-        Animal animal2 = new Animal(new Vector2d(2, 2), genotype);
-
-        List<WorldElement> animals = new ArrayList<>(List.of(animal1, animal2));
+        Vector2d position = new Vector2d(2, 2);
+        Animal animal1 = new Animal(position);
+        Animal animal2 = new Animal(position);
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 1,1);
-        simulation.run();
-
-        List<WorldElement> animalsAfterSimulation = simulation.getObjects();
+        try {
+            map.place(animal1);
+            map.place(animal2);
+        } catch (IncorrectPositionException e) {
+            e.printStackTrace();
+        }
 
         //then
-        Assertions.assertEquals(1, animalsAfterSimulation.size());
-        Animal animal = (Animal) animalsAfterSimulation.getFirst();
-
-        Assertions.assertTrue(animal.isAt(new Vector2d(2, 3)));
-        Assertions.assertNotNull(map.objectAt(new Vector2d(2, 3)));
+        Assertions.assertEquals(12, map.getElements().size());
+        Assertions.assertNotNull(map.objectAt(position));
     }
 
     @Test
-    void AnimalsCannotOccupySamePositionAfterMove() {
+    void AnimalsCanOccupySamePositionAfterMove() {
         //given
-        Genotype genotype1 = new Genotype(new ArrayList<>(List.of(0)));
-        Animal animal1 = new Animal(new Vector2d(2, 2), genotype1);
-
-        Genotype genotype2 = new Genotype(new ArrayList<>(List.of(4)));
-        Animal animal2 = new Animal(new Vector2d(2, 3), genotype2);
+        Animal animal1 = new Animal(MapDirection.SOUTH, new Vector2d(2, 2), new Genotype(List.of(0)));
+        Animal animal2 = new Animal(MapDirection.NORTH, new Vector2d(2, 0), new Genotype(List.of(0)));
 
         List<WorldElement> animals = new ArrayList<>(List.of(animal1, animal2));
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 1,1);
+        simulation = new Simulation<>(map, animals, 1, 0);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
 
         //then
-        Animal animal1After = (Animal) animalsAfterSimulation.get(0);
-        Animal animal2After = (Animal) animalsAfterSimulation.get(1);
-
-        Assertions.assertTrue(animal1After.isAt(new Vector2d(2, 2)));
-        Assertions.assertTrue(animal2After.isAt(new Vector2d(2, 3)));
+        Assertions.assertTrue(animal1.isAt(new Vector2d(2, 1)));
+        Assertions.assertTrue(animal2.isAt(new Vector2d(2, 1)));
     }
-
 }
