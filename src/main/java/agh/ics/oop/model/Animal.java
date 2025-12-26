@@ -92,6 +92,10 @@ public class Animal implements WorldElement {
         this.age++;
     }
 
+    public void eat(int energy) {
+        this.energy += energy;
+    }
+
     public void move(MoveValidator<Vector2d> validator) {
         int nextGene = this.genotype.getNextGene();
         for (int i = 0; i < nextGene; i++) {

@@ -24,6 +24,16 @@ public class ClassicMap extends AbstractWorldMap {
     }
 
     @Override
+    public void remove(WorldElement element) {
+        if (element instanceof Grass) {
+            grasses.remove(element.getPosition());
+            mapChanged("Removed grass at " + element.getPosition());
+        } else {
+            super.remove(element);
+        }
+    }
+
+    @Override
     public WorldElement objectAt(Vector2d position) {
         WorldElement animal = super.objectAt(position);
         if (animal != null) {
