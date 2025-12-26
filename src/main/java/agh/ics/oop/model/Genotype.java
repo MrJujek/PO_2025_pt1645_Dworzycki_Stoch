@@ -17,8 +17,8 @@ public class Genotype {
         this.genotype = temp;
     }
 
-    public Genotype(List<Integer> _genotyope) {
-        this.genotype = _genotyope;
+    public Genotype(List<Integer> _genotype) {
+        this.genotype = _genotype;
     }
 
     public int getNextGene(){

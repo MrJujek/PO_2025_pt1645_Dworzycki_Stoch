@@ -2,7 +2,6 @@ package agh.ics.oop;
 
 import agh.ics.oop.model.Animal;
 import agh.ics.oop.model.IncorrectPositionException;
-import agh.ics.oop.model.MoveDirection;
 import agh.ics.oop.model.WorldMap;
 
 import java.util.ArrayList;
@@ -12,11 +11,13 @@ public class Simulation<T, P> implements Runnable {
     final private int simulationSpan;
     final private List<T> objects;
     final private WorldMap<T, P> map;
+    final private int dailyPlantGrowth;
 
-    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan) {
+    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan, int dailyPlantGrowth) {
         this.simulationSpan = simulationSpan;
         this.map = map;
         this.objects = new ArrayList<>();
+        this.dailyPlantGrowth = dailyPlantGrowth;
 
         for (T object : objectsToPlace) {
             try {
@@ -57,9 +58,9 @@ public class Simulation<T, P> implements Runnable {
                     animal.incrementAge();
                 }
             }
-
+            map.growPlants(dailyPlantGrowth);
             try {
-                Thread.sleep(5000);
+                Thread.sleep(500);
             } catch (InterruptedException e) {
                 IO.println("Simulation interrupted");
                 break;

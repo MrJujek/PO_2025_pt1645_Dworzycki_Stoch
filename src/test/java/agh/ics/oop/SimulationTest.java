@@ -15,7 +15,7 @@ class SimulationTest {
 
     @BeforeEach
     void setUp() {
-        map = new GrassField(10);
+        map = new ClassicMap(10,10,10,0.8);
     }
 
     @Test
@@ -24,7 +24,7 @@ class SimulationTest {
         List<WorldElement> animals = Stream.of(new Vector2d(2, 2), new Vector2d(3, 4)).map(Animal::new).collect(Collectors.toList());
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 0);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 0,1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -47,7 +47,7 @@ class SimulationTest {
         List<WorldElement> animals = new ArrayList<WorldElement>(List.of(animal));
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 4);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 4,1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -66,7 +66,7 @@ class SimulationTest {
         List<WorldElement> animals = new ArrayList<>();
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 10);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 10,1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -76,7 +76,7 @@ class SimulationTest {
     }
 
     @Test
-    void testAnimalPlacementOnOccupiedPosition() {
+    void AnimalPlacementOnOccupiedPosition() {
         //given
         Genotype genotype = new Genotype(new ArrayList<>(List.of(0)));
         Animal animal1 = new Animal(new Vector2d(2, 2), genotype);
@@ -85,7 +85,7 @@ class SimulationTest {
         List<WorldElement> animals = new ArrayList<>(List.of(animal1, animal2));
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 1);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 1,1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -99,7 +99,7 @@ class SimulationTest {
     }
 
     @Test
-    void testAnimalsCannotOccupySamePositionAfterMove() {
+    void AnimalsCannotOccupySamePositionAfterMove() {
         //given
         Genotype genotype1 = new Genotype(new ArrayList<>(List.of(0)));
         Animal animal1 = new Animal(new Vector2d(2, 2), genotype1);
@@ -110,7 +110,7 @@ class SimulationTest {
         List<WorldElement> animals = new ArrayList<>(List.of(animal1, animal2));
 
         //when
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 1);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, 1,1);
         simulation.run();
 
         List<WorldElement> animalsAfterSimulation = simulation.getObjects();
@@ -122,4 +122,5 @@ class SimulationTest {
         Assertions.assertTrue(animal1After.isAt(new Vector2d(2, 2)));
         Assertions.assertTrue(animal2After.isAt(new Vector2d(2, 3)));
     }
+
 }
