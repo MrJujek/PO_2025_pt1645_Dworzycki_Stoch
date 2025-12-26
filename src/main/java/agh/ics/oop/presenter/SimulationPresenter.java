@@ -29,6 +29,7 @@ public class SimulationPresenter implements MapChangeListener {
     private int daysCount;
     private int initialEnergy;
     private int dailyEnergyCost;
+    private int dailyPlantGrowth;
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
@@ -45,12 +46,13 @@ public class SimulationPresenter implements MapChangeListener {
     public void setDaysCount(int daysCount) {
         this.daysCount = daysCount;
     }
+    public void setDailyPlantGrowth(int dailyPlantGrowth) { this.dailyPlantGrowth = dailyPlantGrowth; }
 
     public void runSimulation() {
         List<Vector2d> positions = List.of(new Vector2d(2, 2), new Vector2d(3, 4));
         List<WorldElement> animals = List.of(new Animal(new Vector2d(2, 2), new Genotype(8), initialEnergy, dailyEnergyCost), new Animal(new Vector2d(3, 3), new Genotype(8), initialEnergy, dailyEnergyCost));
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, daysCount);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, daysCount, dailyPlantGrowth);
 
         SimulationEngine engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
