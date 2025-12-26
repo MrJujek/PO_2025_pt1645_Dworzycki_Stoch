@@ -6,6 +6,7 @@ public class Animal implements WorldElement {
     private Vector2d position;
     private int energy = 10;
     final private Genotype genotype;
+    private int children = 0;
 
     private int age = 0;
     private int dailyEnergyCost = 1;
@@ -67,8 +68,24 @@ public class Animal implements WorldElement {
         return this.direction;
     }
 
+    public int getEnergy() {
+        return this.energy;
+    }
+
+    public int getAge() {
+        return this.age;
+    }
+
+    public int getChildren() {
+        return this.children;
+    }
+
     public boolean isDead() {
         return this.energy <= 0;
+    }
+
+    public void incrementChildren() {
+        this.children++;
     }
 
     public void incrementAge() {
