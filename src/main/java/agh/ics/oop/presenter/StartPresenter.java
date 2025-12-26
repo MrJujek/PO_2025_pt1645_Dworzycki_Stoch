@@ -1,7 +1,7 @@
 package agh.ics.oop.presenter;
 
 import agh.ics.oop.model.AbstractWorldMap;
-import agh.ics.oop.model.GrassField;
+import agh.ics.oop.model.ClassicMap;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -21,8 +21,8 @@ public class StartPresenter {
     @FXML
     private void onSimulationStartClicked() {
         try {
-            AbstractWorldMap map = new GrassField(10);
-
+            AbstractWorldMap map = new ClassicMap(10,10,10,0.8);
+            IO.println("Simulation started");
             startSimulationWindow(map, Integer.parseInt(movesTextField.getText()), Integer.parseInt(initialEnergy.getText()), Integer.parseInt(dailyEnergyCost.getText()));
 
         } catch (IllegalArgumentException e) {
