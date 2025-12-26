@@ -23,7 +23,7 @@ class SimulationEngineTest {
             map.addObserver(((worldMap, message) -> totalUpdates.incrementAndGet()));
 
             List<WorldElement> animals = List.of(new Animal());
-            simulations.add(new Simulation<>(map, animals, 2));
+            simulations.add(new Simulation<>(map, animals, 2,1));
         }
 
         //then
