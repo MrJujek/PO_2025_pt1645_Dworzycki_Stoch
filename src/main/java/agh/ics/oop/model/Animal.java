@@ -50,6 +50,14 @@ public class Animal implements WorldElement {
         this.genotype = genotype;
     }
 
+    public Animal(MapDirection direction, Vector2d position, Genotype genotype, int energy, int dailyEnergyCost) {
+        this.direction = direction;
+        this.position = position;
+        this.genotype = genotype;
+        this.energy = energy;
+        this.dailyEnergyCost = dailyEnergyCost;
+    }
+
     @Override
     public Vector2d getPosition() {
         return this.position;
