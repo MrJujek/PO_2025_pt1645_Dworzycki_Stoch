@@ -15,7 +15,7 @@ class SimulationTest {
 
     @BeforeEach
     void setUp() {
-        map = new GrassField(10);
+        map = new ClassicMap(10,10,10,0.8);
     }
 
     @Test

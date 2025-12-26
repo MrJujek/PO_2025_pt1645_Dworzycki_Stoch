@@ -18,7 +18,7 @@ class SimulationEngineTest {
         AtomicInteger totalUpdates = new AtomicInteger(0);
 
         for (int i = 0; i < simulationCount; i++) {
-            AbstractWorldMap map = new GrassField(10);
+            AbstractWorldMap map = new ClassicMap(10,10,10,0.8);
 
             map.addObserver(((worldMap, message) -> totalUpdates.incrementAndGet()));
 
