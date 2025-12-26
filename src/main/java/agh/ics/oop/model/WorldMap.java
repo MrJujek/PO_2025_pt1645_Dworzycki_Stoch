@@ -73,4 +73,11 @@ public interface WorldMap<T, P> extends MoveValidator<P> {
      * @return A {@link Boundary} object containing the lower-left and upper-right corners.
      */
     Boundary getCurrentBounds();
+
+
+    /**
+     * Adds new plants to the map.
+     * @param count
+     */
+    void growPlants(int count);
 }

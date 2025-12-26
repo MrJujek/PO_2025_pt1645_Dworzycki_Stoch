@@ -102,6 +102,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     @Override
     public abstract Boundary getCurrentBounds();
 
+
     @Override
     public UUID getID() {
         return id;
