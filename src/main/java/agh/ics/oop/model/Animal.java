@@ -82,8 +82,25 @@ public class Animal implements WorldElement {
         }
 
         Vector2d moveVector = direction.toUnitVector();
-        if (validator.canMoveTo(position.add(moveVector))) {
-            this.position = position.add(moveVector);
+        Vector2d nextPos = position.add(moveVector);
+
+        if (validator instanceof WorldMap<?, ?> map) {
+            Boundary bounds = map.getCurrentBounds();
+
+            if (nextPos.getY() > bounds.upperRight().getY() || nextPos.getY() < bounds.lowerLeft().getY()) {
+                direction = direction.reverse();
+                nextPos = position;
+            } else {
+                if (nextPos.getX() > bounds.upperRight().getX()) {
+                    nextPos = new Vector2d(bounds.lowerLeft().getX(), nextPos.getY());
+                } else if (nextPos.getX() < bounds.lowerLeft().getX()) {
+                    nextPos = new Vector2d(bounds.upperRight().getX(), nextPos.getY());
+                }
+            }
+        }
+
+        if (validator.canMoveTo(nextPos)) {
+            this.position = nextPos;
         }
 
         this.energy -= this.dailyEnergyCost;

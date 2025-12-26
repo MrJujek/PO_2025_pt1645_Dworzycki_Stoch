@@ -33,6 +33,11 @@ public enum MapDirection {
         return values[(ordinal() - 1 + values.length) % values.length];
     }
 
+    public MapDirection reverse() {
+        MapDirection[] values = MapDirection.values();
+        return values[((ordinal() + (values.length / 2)) % values.length)];
+    }
+
     public Vector2d toUnitVector() {
         return vector;
     }
