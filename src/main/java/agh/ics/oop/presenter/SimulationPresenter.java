@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -24,12 +25,16 @@ public class SimulationPresenter implements MapChangeListener {
     private Label moveInfoLabel;
     @FXML
     private Canvas mapCanvas;
+    @FXML
+    private Button simulationPauseButton;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
     private int daysCount;
     private int initialEnergy;
     private int dailyEnergyCost;
     private int dailyPlantGrowth;
+    private SimulationEngine engine;
+    private boolean allPaused = false;
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
@@ -46,7 +51,10 @@ public class SimulationPresenter implements MapChangeListener {
     public void setDaysCount(int daysCount) {
         this.daysCount = daysCount;
     }
-    public void setDailyPlantGrowth(int dailyPlantGrowth) { this.dailyPlantGrowth = dailyPlantGrowth; }
+
+    public void setDailyPlantGrowth(int dailyPlantGrowth) {
+        this.dailyPlantGrowth = dailyPlantGrowth;
+    }
 
     public void runSimulation() {
         List<WorldElement> animals = List.of(
@@ -55,8 +63,19 @@ public class SimulationPresenter implements MapChangeListener {
 
         Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, daysCount, dailyPlantGrowth);
 
-        SimulationEngine engine = new SimulationEngine(List.of(simulation));
+        engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
+    }
+
+    @FXML
+    private void onSimulationPauseClicked() {
+        allPaused = !allPaused;
+        engine.setAllPaused(allPaused);
+        if (allPaused) {
+            simulationPauseButton.setText(">");
+        } else {
+            simulationPauseButton.setText("||");
+        }
     }
 
 
@@ -157,4 +176,6 @@ public class SimulationPresenter implements MapChangeListener {
             moveInfoLabel.setText(message);
         });
     }
+
+
 }
