@@ -49,7 +49,6 @@ public class SimulationPresenter implements MapChangeListener {
     public void setDailyPlantGrowth(int dailyPlantGrowth) { this.dailyPlantGrowth = dailyPlantGrowth; }
 
     public void runSimulation() {
-        List<Vector2d> positions = List.of(new Vector2d(2, 2), new Vector2d(3, 4));
         List<WorldElement> animals = List.of(new Animal(new Vector2d(2, 2), new Genotype(8), initialEnergy, dailyEnergyCost), new Animal(new Vector2d(3, 3), new Genotype(8), initialEnergy, dailyEnergyCost));
 
         Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, daysCount, dailyPlantGrowth);

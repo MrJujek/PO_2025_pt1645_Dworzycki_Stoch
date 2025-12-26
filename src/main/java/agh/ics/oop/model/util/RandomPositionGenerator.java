@@ -2,7 +2,6 @@ package agh.ics.oop.model.util;
 
 import agh.ics.oop.model.Vector2d;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class RandomPositionGenerator implements Iterable<Vector2d>, Iterator<Vector2d> {
     private final int maxWidth;

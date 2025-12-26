@@ -2,7 +2,6 @@ package agh.ics.oop;
 
 import agh.ics.oop.model.Animal;
 import agh.ics.oop.model.IncorrectPositionException;
-import agh.ics.oop.model.MoveDirection;
 import agh.ics.oop.model.WorldMap;
 
 import java.util.ArrayList;
