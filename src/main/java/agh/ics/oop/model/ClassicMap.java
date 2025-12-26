@@ -4,19 +4,15 @@ import agh.ics.oop.model.util.RandomPositionGenerator;
 
 import java.util.*;
 
-public class ClassicMap extends AbstractWorldMap{
+public class ClassicMap extends AbstractWorldMap {
     private final Map<Vector2d, Grass> grasses = new HashMap<>();
     private final Boundary boundary;
     private final double jungleSpawnProbability;
     private final Boundary jungleBoundary;
-    private final int jungleWidth;
-    private final int jungleHeight;
 
-    public ClassicMap(int mapWidth, int mapHeight,int grassCount, double jungleSpawnProbability) {
-        this.boundary = new Boundary(new Vector2d(0,0),new Vector2d(mapWidth,mapHeight));
-        this.jungleBoundary = new Boundary(new Vector2d((int) (mapWidth*0.4),(int) (mapHeight *0.4)),new Vector2d((int) ( mapWidth*0.6),(int) ( mapHeight*0.6)));
-        this.jungleWidth = jungleBoundary.upperRight().getX()-jungleBoundary.lowerLeft().getX();
-        this.jungleHeight = jungleBoundary.upperRight().getY()-jungleBoundary.lowerLeft().getY();
+    public ClassicMap(int mapWidth, int mapHeight, int grassCount, double jungleSpawnProbability) {
+        this.boundary = new Boundary(new Vector2d(0, 0), new Vector2d(mapWidth, mapHeight));
+        this.jungleBoundary = new Boundary(new Vector2d((int) (mapWidth * 0.4), (int) (mapHeight * 0.4)), new Vector2d((int) (mapWidth * 0.6), (int) (mapHeight * 0.6)));
         this.jungleSpawnProbability = jungleSpawnProbability;
         growPlants(grassCount);
     }
@@ -24,8 +20,7 @@ public class ClassicMap extends AbstractWorldMap{
 
     @Override
     public boolean canMoveTo(Vector2d position) {
-        Object object = super.objectAt(position);
-        return !(object instanceof Animal);
+        return position.follows(boundary.lowerLeft()) && position.precedes(boundary.upperRight());
     }
 
     @Override
