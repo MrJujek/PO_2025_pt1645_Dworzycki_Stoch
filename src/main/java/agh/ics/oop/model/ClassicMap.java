@@ -17,14 +17,23 @@ public class ClassicMap extends AbstractWorldMap {
         growPlants(grassCount);
     }
 
-
     @Override
-    public boolean canMoveTo(Vector2d position) {
+    public synchronized boolean canMoveTo(Vector2d position) {
         return position.follows(boundary.lowerLeft()) && position.precedes(boundary.upperRight());
     }
 
     @Override
-    public WorldElement objectAt(Vector2d position) {
+    public synchronized void remove(WorldElement element) {
+        if (element instanceof Grass) {
+            grasses.remove(element.getPosition());
+            mapChanged("Removed grass at " + element.getPosition());
+        } else {
+            super.remove(element);
+        }
+    }
+
+    @Override
+    public synchronized WorldElement objectAt(Vector2d position) {
         WorldElement animal = super.objectAt(position);
         if (animal != null) {
             return animal;
@@ -33,7 +42,7 @@ public class ClassicMap extends AbstractWorldMap {
     }
 
     @Override
-    public Collection<WorldElement> getElements() {
+    public synchronized Collection<WorldElement> getElements() {
         Collection<WorldElement> elements = super.getElements();
         elements.addAll(grasses.values());
         return elements;
@@ -44,7 +53,7 @@ public class ClassicMap extends AbstractWorldMap {
         return boundary;
     }
 
-    public void growPlants(int plantsToGrow) {
+    public synchronized void growPlants(int plantsToGrow) {
         int jungleGrassCount = 0;
         int plainsGrassCount = 0;
 

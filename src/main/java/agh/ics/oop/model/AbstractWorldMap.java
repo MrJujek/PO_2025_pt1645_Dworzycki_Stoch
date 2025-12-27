@@ -3,9 +3,10 @@ package agh.ics.oop.model;
 import agh.ics.oop.model.util.MapVisualizer;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2d> {
-    protected final Map<Vector2d, Animal> animals = new HashMap<>();
+    protected final Map<Vector2d, List<Animal>> animals = new HashMap<>();
     protected final MapVisualizer visualizer = new MapVisualizer(this);
 
     private final UUID id = UUID.randomUUID();
@@ -27,7 +28,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     }
 
     @Override
-    public void place(WorldElement element) throws IncorrectPositionException {
+    public synchronized void place(WorldElement element) throws IncorrectPositionException {
         if (element instanceof Animal animal) {
             Vector2d position = animal.getPosition();
 
@@ -35,30 +36,38 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                 throw new IncorrectPositionException(position);
             }
 
-            animals.put(position, animal);
+            animals.computeIfAbsent(position, k -> new ArrayList<>()).add(animal);
 
             mapChanged("Placed animal at " + position);
         }
     }
 
     @Override
-    public void remove(WorldElement element) {
+    public synchronized void remove(WorldElement element) {
         if (element instanceof Animal animal) {
             Vector2d position = animal.getPosition();
-            if (animals.get(position).equals(animal)) {
-                animals.remove(position);
+            List<Animal> animalsAtPosition = animals.get(position);
+
+            if (animalsAtPosition != null) {
+                animalsAtPosition.remove(animal);
+
+                if (animalsAtPosition.isEmpty()) {
+                    animals.remove(position);
+                }
+
                 mapChanged("Removed animal at " + position);
             }
         }
     }
 
     @Override
-    public void move(WorldElement element) {
+    public synchronized void move(WorldElement element) {
         if (element instanceof Animal animal) {
             Vector2d oldPosition = animal.getPosition();
             MapDirection oldDirection = animal.getDirection();
 
-            if (!animals.containsKey(oldPosition) || animals.get(oldPosition) != animal) {
+            List<Animal> animalsAtOldPosition = animals.get(oldPosition);
+            if (animalsAtOldPosition == null || !animalsAtOldPosition.contains(animal)) {
                 return;
             }
 
@@ -68,8 +77,13 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
             MapDirection newDirection = animal.getDirection();
 
             if (!oldPosition.equals(newPosition)) {
-                animals.remove(oldPosition);
-                animals.put(newPosition, animal);
+                animalsAtOldPosition.remove(animal);
+
+                if (animalsAtOldPosition.isEmpty()) {
+                    animals.remove(oldPosition);
+                }
+
+                animals.computeIfAbsent(newPosition, k -> new ArrayList<>()).add(animal);
 
                 mapChanged("Moved animal from " + oldPosition + " to " + newPosition);
             } else if (!oldDirection.equals(newDirection)) {
@@ -79,18 +93,23 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     }
 
     @Override
-    public boolean isOccupied(Vector2d position) {
+    public synchronized boolean isOccupied(Vector2d position) {
         return objectAt(position) != null;
     }
 
     @Override
-    public WorldElement objectAt(Vector2d position) {
-        return animals.get(position);
+    public synchronized WorldElement objectAt(Vector2d position) {
+        List<Animal> animalsAtPosition = animals.get(position);
+
+        if (animalsAtPosition != null && !animalsAtPosition.isEmpty()) {
+            return animalsAtPosition.stream().max(new AnimalComparator()).orElse(null);
+        }
+        return null;
     }
 
     @Override
-    public Collection<WorldElement> getElements() {
-        return new ArrayList<>(animals.values());
+    public synchronized Collection<WorldElement> getElements() {
+        return animals.values().stream().flatMap(List::stream).map(animal -> (WorldElement) animal).collect(Collectors.toList());
     }
 
     @Override
@@ -101,7 +120,6 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
 
     @Override
     public abstract Boundary getCurrentBounds();
-
 
     @Override
     public UUID getID() {
