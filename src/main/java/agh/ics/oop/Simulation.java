@@ -13,6 +13,8 @@ public class Simulation<T, P> implements Runnable {
     final private List<T> objects;
     final private WorldMap<T, P> map;
     final private int dailyPlantGrowth;
+    private volatile boolean paused = false;
+    private final Object lock = new Object();
     final private int eatenEnergy = 1;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan, int dailyPlantGrowth) {
@@ -44,6 +46,17 @@ public class Simulation<T, P> implements Runnable {
         }
 
         for (int day = 1; day <= simulationSpan; day++) {
+
+            synchronized (lock) {
+                while (paused) {
+                    try {
+                        lock.wait();
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            }
+
             List<T> deadObjects = new ArrayList<>();
             for (T object : this.objects) {
                 if (object instanceof Animal animal && animal.isDead()) {
@@ -79,6 +92,15 @@ public class Simulation<T, P> implements Runnable {
             } catch (InterruptedException e) {
                 IO.println("Simulation interrupted");
                 break;
+            }
+        }
+    }
+
+    public void setPaused(boolean paused) {
+        this.paused = paused;
+        if (!paused) {
+            synchronized (lock) {
+                lock.notifyAll();
             }
         }
     }
