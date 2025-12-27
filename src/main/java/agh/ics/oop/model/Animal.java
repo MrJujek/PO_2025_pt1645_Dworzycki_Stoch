@@ -6,6 +6,7 @@ public class Animal implements WorldElement {
     private Vector2d position;
     private int energy = 10;
     final private Genotype genotype;
+    private int children = 0;
 
     private int age = 0;
     private int dailyEnergyCost = 1;
@@ -49,6 +50,14 @@ public class Animal implements WorldElement {
         this.genotype = genotype;
     }
 
+    public Animal(MapDirection direction, Vector2d position, Genotype genotype, int energy, int dailyEnergyCost) {
+        this.direction = direction;
+        this.position = position;
+        this.genotype = genotype;
+        this.energy = energy;
+        this.dailyEnergyCost = dailyEnergyCost;
+    }
+
     @Override
     public Vector2d getPosition() {
         return this.position;
@@ -67,12 +76,32 @@ public class Animal implements WorldElement {
         return this.direction;
     }
 
+    public int getEnergy() {
+        return this.energy;
+    }
+
+    public int getAge() {
+        return this.age;
+    }
+
+    public int getChildren() {
+        return this.children;
+    }
+
     public boolean isDead() {
         return this.energy <= 0;
     }
 
+    public void incrementChildren() {
+        this.children++;
+    }
+
     public void incrementAge() {
         this.age++;
+    }
+
+    public void eat(int energy) {
+        this.energy += energy;
     }
 
     public void move(MoveValidator<Vector2d> validator) {
@@ -82,8 +111,25 @@ public class Animal implements WorldElement {
         }
 
         Vector2d moveVector = direction.toUnitVector();
-        if (validator.canMoveTo(position.add(moveVector))) {
-            this.position = position.add(moveVector);
+        Vector2d nextPos = position.add(moveVector);
+
+        if (validator instanceof WorldMap<?, ?> map) {
+            Boundary bounds = map.getCurrentBounds();
+
+            if (nextPos.getY() > bounds.upperRight().getY() || nextPos.getY() < bounds.lowerLeft().getY()) {
+                direction = direction.reverse();
+                nextPos = position;
+            } else {
+                if (nextPos.getX() > bounds.upperRight().getX()) {
+                    nextPos = new Vector2d(bounds.lowerLeft().getX(), nextPos.getY());
+                } else if (nextPos.getX() < bounds.lowerLeft().getX()) {
+                    nextPos = new Vector2d(bounds.upperRight().getX(), nextPos.getY());
+                }
+            }
+        }
+
+        if (validator.canMoveTo(nextPos)) {
+            this.position = nextPos;
         }
 
         this.energy -= this.dailyEnergyCost;

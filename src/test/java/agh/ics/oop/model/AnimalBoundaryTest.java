@@ -1,0 +1,70 @@
+package agh.ics.oop.model;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AnimalBoundaryTest {
+
+    @Test
+    void animalShouldWrapAroundRightBoundary() {
+        // Given
+        ClassicMap map = new ClassicMap(10, 10, 0, 0);
+        Vector2d startPos = new Vector2d(10, 5);
+        Animal animal = new Animal(MapDirection.EAST, startPos, new Genotype(List.of(0)));
+
+        // When
+        animal.move(map);
+
+        // Then
+        assertEquals(new Vector2d(0, 5), animal.getPosition());
+        assertEquals(MapDirection.EAST, animal.getDirection());
+    }
+
+    @Test
+    void animalShouldWrapAroundLeftBoundary() {
+        // Given
+        ClassicMap map = new ClassicMap(10, 10, 0, 0);
+        Vector2d startPos = new Vector2d(0, 5);
+        Animal animal = new Animal(MapDirection.WEST, startPos, new Genotype(List.of(0)));
+
+        // When
+        animal.move(map);
+
+        // Then
+        assertEquals(new Vector2d(10, 5), animal.getPosition());
+        assertEquals(MapDirection.WEST, animal.getDirection());
+    }
+
+    @Test
+    void animalShouldBounceOffTopBoundary() {
+        // Given
+        ClassicMap map = new ClassicMap(10, 10, 0, 0);
+        Vector2d startPos = new Vector2d(5, 10);
+        Animal animal = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0)));
+
+        // When
+        animal.move(map);
+
+        // Then
+        assertEquals(new Vector2d(5, 10), animal.getPosition());
+        assertEquals(MapDirection.SOUTH, animal.getDirection());
+    }
+
+    @Test
+    void animalShouldBounceOffBottomBoundary() {
+        // Given
+        ClassicMap map = new ClassicMap(10, 10, 0, 0);
+        Vector2d startPos = new Vector2d(5, 0);
+        Animal animal = new Animal(MapDirection.SOUTH, startPos, new Genotype(List.of(0)));
+
+        // When
+        animal.move(map);
+
+        // Then
+        assertEquals(new Vector2d(5, 0), animal.getPosition());
+        assertEquals(MapDirection.NORTH, animal.getDirection());
+    }
+}

@@ -1,6 +1,7 @@
 package agh.ics.oop;
 
 import agh.ics.oop.model.Animal;
+import agh.ics.oop.model.Grass;
 import agh.ics.oop.model.IncorrectPositionException;
 import agh.ics.oop.model.WorldMap;
 
@@ -14,6 +15,7 @@ public class Simulation<T, P> implements Runnable {
     final private int dailyPlantGrowth;
     private volatile boolean paused = false;
     private final Object lock = new Object();
+    final private int eatenEnergy = 1;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan, int dailyPlantGrowth) {
         this.simulationSpan = simulationSpan;
@@ -71,7 +73,20 @@ public class Simulation<T, P> implements Runnable {
                     animal.incrementAge();
                 }
             }
+
             map.growPlants(dailyPlantGrowth);
+
+            for (T element : map.getElements()) {
+                if (element instanceof Grass grass) {
+                    T objectAtPos = map.objectAt((P) grass.getPosition());
+
+                    if (objectAtPos instanceof Animal animal) {
+                        animal.eat(eatenEnergy);
+                        map.remove(element);
+                    }
+                }
+            }
+
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {
