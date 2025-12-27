@@ -4,6 +4,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -12,12 +13,13 @@
     <top>
         <VBox spacing="10" alignment="CENTER" style="-fx-padding: 10">
             <Label fx:id="moveInfoLabel" text="Simulation not started" textFill="dodgerblue"/>
+            <Button fx:id="simulationPauseButton" text="||" onAction="#onSimulationPauseClicked"/>
         </VBox>
     </top>
 
     <center>
         <VBox alignment="CENTER" style="-fx-background-color: lightgrey">
-            <Canvas fx:id="mapCanvas" width="500" height="500" />
+            <Canvas fx:id="mapCanvas" width="500" height="500"/>
         </VBox>
     </center>
 </BorderPane>

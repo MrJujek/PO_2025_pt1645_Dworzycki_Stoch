@@ -27,6 +27,7 @@ public class SimulationEngine {
         for (Simulation<?, ?> simulation : simulations) {
             Thread thread = new Thread(simulation);
             threads.add(thread);
+            thread.setDaemon(true);
             thread.start();
         }
     }
@@ -36,6 +37,12 @@ public class SimulationEngine {
 
         for (Simulation<?, ?> simulation : simulations) {
             executorService.submit(simulation);
+        }
+    }
+
+    public void setAllPaused(boolean state) {
+        for (Simulation<?, ?> sim : simulations) {
+            sim.setPaused(state);
         }
     }
 

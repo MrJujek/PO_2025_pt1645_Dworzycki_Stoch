@@ -6,8 +6,9 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+
 import java.io.IOException;
 
 public class StartPresenter {
@@ -20,16 +21,13 @@ public class StartPresenter {
     @FXML
     private TextField dailyPlantGrowth;
 
+
     @FXML
     private void onSimulationStartClicked() {
         try {
-            AbstractWorldMap map = new ClassicMap(10,10,10,0.8);
+            AbstractWorldMap map = new ClassicMap(10, 10, 10, 0.8);
             IO.println("Simulation started");
-            startSimulationWindow(map,
-                    Integer.parseInt(movesTextField.getText()),
-                    Integer.parseInt(initialEnergy.getText()),
-                    Integer.parseInt(dailyEnergyCost.getText()),
-                    Integer.parseInt(dailyPlantGrowth.getText()));
+            startSimulationWindow(map, Integer.parseInt(movesTextField.getText()), Integer.parseInt(initialEnergy.getText()), Integer.parseInt(dailyEnergyCost.getText()), Integer.parseInt(dailyPlantGrowth.getText()));
 
         } catch (IllegalArgumentException e) {
             System.err.println("Error parsing moves: " + e.getMessage());
@@ -39,7 +37,7 @@ public class StartPresenter {
         }
     }
 
-    private void startSimulationWindow(AbstractWorldMap map, int moveCount, int initialEnergy, int dailyEnergyCost, int dailyPlantGrowth) throws IOException{
+    private void startSimulationWindow(AbstractWorldMap map, int moveCount, int initialEnergy, int dailyEnergyCost, int dailyPlantGrowth) throws IOException {
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
         BorderPane viewRoot = loader.load();
