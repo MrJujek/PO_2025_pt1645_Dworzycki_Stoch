@@ -22,6 +22,45 @@ public class Genotype {
         this.genotype = _genotype;
     }
 
+    public Genotype(Genotype mother, Genotype father, int motherEnergy, int fatherEnergy, int numMutations) {
+        int genotypeSize = mother.genotype.size();
+        Random rand = new Random();
+
+        int totalEnergy = motherEnergy + fatherEnergy;
+        int motherShare = (int) (((double) motherEnergy / totalEnergy) * genotypeSize);
+        if (motherShare == 0) motherShare = 1;
+        if (motherShare >= genotypeSize) motherShare = genotypeSize - 1;
+
+        boolean motherLeftSide = rand.nextBoolean();
+        List<Integer> newGenotype = new ArrayList<>();
+
+        if (motherLeftSide) {
+            newGenotype.addAll(mother.genotype.subList(0, motherShare));
+            newGenotype.addAll(father.genotype.subList(motherShare, genotypeSize));
+        } else {
+            newGenotype.addAll(father.genotype.subList(0, genotypeSize - motherShare));
+            newGenotype.addAll(mother.genotype.subList(genotypeSize - motherShare, genotypeSize));
+        }
+
+        List<Integer> mutationIndices = new ArrayList<>();
+        while (mutationIndices.size() < numMutations) {
+            int idx = rand.nextInt(genotypeSize);
+            if (!mutationIndices.contains(idx)) {
+                mutationIndices.add(idx);
+            }
+        }
+
+        for (int idx : mutationIndices) {
+            newGenotype.set(idx, rand.nextInt(8));
+        }
+
+        this.genotype = newGenotype;
+    }
+
+    public List<Integer> getGenotype() {
+        return new ArrayList<>(genotype);
+    }
+
     public int getNextGene() {
         if (activeGene < genotype.size() - 1) {
             return genotype.get(activeGene++);

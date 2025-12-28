@@ -1,9 +1,6 @@
 package agh.ics.oop;
 
-import agh.ics.oop.model.Animal;
-import agh.ics.oop.model.Grass;
-import agh.ics.oop.model.IncorrectPositionException;
-import agh.ics.oop.model.WorldMap;
+import agh.ics.oop.model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +13,10 @@ public class Simulation<T, P> implements Runnable {
     private volatile boolean paused = false;
     private final Object lock = new Object();
     final private int eatenEnergy = 1;
+    final private int minBreedingEnergy = 2;
+    final private int breedingCost = 10;
+    final private int minMutations = 0;
+    final private int maxMutations = 5;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan, int dailyPlantGrowth) {
         this.simulationSpan = simulationSpan;
@@ -83,6 +84,19 @@ public class Simulation<T, P> implements Runnable {
                     if (objectAtPos instanceof Animal animal) {
                         animal.eat(eatenEnergy);
                         map.remove(element);
+                    }
+                }
+            }
+
+            if (map instanceof AbstractWorldMap abstractMap) {
+                List<Animal> children = abstractMap.breedAnimals(minBreedingEnergy, breedingCost, minMutations, maxMutations);
+
+                for (Animal child : children) {
+                    try {
+                        this.map.place((T) child);
+                        this.objects.add((T) child);
+                    } catch (IncorrectPositionException e) {
+                        IO.println("Warning: " + e);
                     }
                 }
             }
