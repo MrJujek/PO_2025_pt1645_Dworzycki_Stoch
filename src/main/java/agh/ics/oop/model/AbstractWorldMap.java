@@ -109,6 +109,15 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     }
 
     @Override
+    public synchronized List<WorldElement> getElementsAt(Vector2d position) {
+        List<Animal> elementsAtPosition = animals.get(position);
+        if (elementsAtPosition != null) {
+            return new ArrayList<>(elementsAtPosition);
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
     public synchronized Collection<WorldElement> getElements() {
         return animals.values().stream().flatMap(List::stream).map(animal -> (WorldElement) animal).collect(Collectors.toList());
     }
