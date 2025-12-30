@@ -37,7 +37,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                 throw new IncorrectPositionException(position);
             }
 
-            animals.computeIfAbsent(position, k -> new ArrayList<>()).add(animal);
+            animals.computeIfAbsent(position, _ -> new ArrayList<>()).add(animal);
 
             mapChanged("Placed animal at " + position);
         }
@@ -84,7 +84,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                     animals.remove(oldPosition);
                 }
 
-                animals.computeIfAbsent(newPosition, k -> new ArrayList<>()).add(animal);
+                animals.computeIfAbsent(newPosition, _ -> new ArrayList<>()).add(animal);
 
                 mapChanged("Moved animal from " + oldPosition + " to " + newPosition);
             } else if (!oldDirection.equals(newDirection)) {
@@ -144,7 +144,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                 continue;
             }
 
-            List<Animal> potentialParents = animalsAtPosition.stream().filter(a -> a.getEnergy() >= minBreedingEnergy).sorted(new AnimalComparator().reversed()).toList();
+            List<Animal> potentialParents = animalsAtPosition.stream().filter(a -> a.canBreed(minBreedingEnergy)).sorted(new AnimalComparator().reversed()).toList();
 
             if (potentialParents.size() >= 2) {
                 Animal parent1 = potentialParents.get(0);

@@ -13,8 +13,8 @@ public class Simulation<T, P> implements Runnable {
     private volatile boolean paused = false;
     private final Object lock = new Object();
     final private int eatenEnergy = 1;
-    final private int minBreedingEnergy = 2;
-    final private int breedingCost = 10;
+    final private int minBreedingEnergy = 5;
+    final private int breedingCost = 2;
     final private int minMutations = 0;
     final private int maxMutations = 5;
 
@@ -47,7 +47,6 @@ public class Simulation<T, P> implements Runnable {
         }
 
         for (int day = 1; day <= simulationSpan; day++) {
-
             synchronized (lock) {
                 while (paused) {
                     try {
@@ -58,6 +57,7 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
+            // 1. Delete dead animals
             List<T> deadObjects = new ArrayList<>();
             for (T object : this.objects) {
                 if (object instanceof Animal animal && animal.isDead()) {
@@ -67,6 +67,7 @@ public class Simulation<T, P> implements Runnable {
             }
             this.objects.removeAll(deadObjects);
 
+            // 2. Move animals
             for (T object : this.objects) {
                 this.map.move(object);
 
@@ -75,8 +76,7 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
-            map.growPlants(dailyPlantGrowth);
-
+            // 3. Eat grass
             for (T element : map.getElements()) {
                 if (element instanceof Grass grass) {
                     T objectAtPos = map.objectAt((P) grass.getPosition());
@@ -88,6 +88,7 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
+            // 4. Breed animals
             if (map instanceof AbstractWorldMap abstractMap) {
                 List<Animal> children = abstractMap.breedAnimals(minBreedingEnergy, breedingCost, minMutations, maxMutations);
 
@@ -101,6 +102,9 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
+            // 5. Grow plants
+            map.growPlants(dailyPlantGrowth);
+            
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {

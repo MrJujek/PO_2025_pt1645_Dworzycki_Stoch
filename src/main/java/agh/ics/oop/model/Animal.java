@@ -142,4 +142,8 @@ public class Animal implements WorldElement {
 
         this.energy -= this.dailyEnergyCost;
     }
+
+    public boolean canBreed(int minBreedingEnergy) {
+        return this.energy >= minBreedingEnergy;
+    }
 }
