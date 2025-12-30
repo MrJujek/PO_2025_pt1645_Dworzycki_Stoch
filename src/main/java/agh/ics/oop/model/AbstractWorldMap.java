@@ -12,6 +12,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     private final UUID id = UUID.randomUUID();
 
     private final List<MapChangeListener> observers = new ArrayList<>();
+    private final Random random = new Random();
 
     public void addObserver(MapChangeListener observer) {
         observers.add(observer);
@@ -36,7 +37,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                 throw new IncorrectPositionException(position);
             }
 
-            animals.computeIfAbsent(position, k -> new ArrayList<>()).add(animal);
+            animals.computeIfAbsent(position, _ -> new ArrayList<>()).add(animal);
 
             mapChanged("Placed animal at " + position);
         }
@@ -83,7 +84,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                     animals.remove(oldPosition);
                 }
 
-                animals.computeIfAbsent(newPosition, k -> new ArrayList<>()).add(animal);
+                animals.computeIfAbsent(newPosition, _ -> new ArrayList<>()).add(animal);
 
                 mapChanged("Moved animal from " + oldPosition + " to " + newPosition);
             } else if (!oldDirection.equals(newDirection)) {
@@ -108,6 +109,15 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     }
 
     @Override
+    public synchronized List<WorldElement> getElementsAt(Vector2d position) {
+        List<Animal> elementsAtPosition = animals.get(position);
+        if (elementsAtPosition != null) {
+            return new ArrayList<>(elementsAtPosition);
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
     public synchronized Collection<WorldElement> getElements() {
         return animals.values().stream().flatMap(List::stream).map(animal -> (WorldElement) animal).collect(Collectors.toList());
     }
@@ -124,5 +134,38 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
     @Override
     public UUID getID() {
         return id;
+    }
+
+    public List<Animal> breedAnimals(int minBreedingEnergy, int breedingCost, int minMutations, int maxMutations) {
+        List<Animal> children = new ArrayList<>();
+
+        for (List<Animal> animalsAtPosition : animals.values()) {
+            if (animalsAtPosition.size() < 2) {
+                continue;
+            }
+
+            List<Animal> potentialParents = animalsAtPosition.stream().filter(a -> a.canBreed(minBreedingEnergy)).sorted(new AnimalComparator().reversed()).toList();
+
+            if (potentialParents.size() >= 2) {
+                Animal parent1 = potentialParents.get(0);
+                Animal parent2 = potentialParents.get(1);
+
+                int childEnergy = breedingCost * 2;
+
+                parent1.subtractEnergy(breedingCost);
+                parent2.subtractEnergy(breedingCost);
+
+                int mutations = minMutations + random.nextInt(maxMutations - minMutations + 1);
+                Genotype childGenotype = new Genotype(parent1.getGenotype(), parent2.getGenotype(), parent1.getEnergy(), parent2.getEnergy(), mutations);
+
+                Animal child = new Animal(parent1.getPosition(), childGenotype, childEnergy);
+                children.add(child);
+
+                parent1.incrementChildren();
+                parent2.incrementChildren();
+            }
+        }
+
+        return children;
     }
 }

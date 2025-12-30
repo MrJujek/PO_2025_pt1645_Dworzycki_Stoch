@@ -1,9 +1,6 @@
 package agh.ics.oop;
 
-import agh.ics.oop.model.Animal;
-import agh.ics.oop.model.Grass;
-import agh.ics.oop.model.IncorrectPositionException;
-import agh.ics.oop.model.WorldMap;
+import agh.ics.oop.model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +13,10 @@ public class Simulation<T, P> implements Runnable {
     private volatile boolean paused = false;
     private final Object lock = new Object();
     final private int eatenEnergy = 1;
+    final private int minBreedingEnergy = 5;
+    final private int breedingCost = 2;
+    final private int minMutations = 0;
+    final private int maxMutations = 5;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan, int dailyPlantGrowth) {
         this.simulationSpan = simulationSpan;
@@ -46,7 +47,6 @@ public class Simulation<T, P> implements Runnable {
         }
 
         for (int day = 1; day <= simulationSpan; day++) {
-
             synchronized (lock) {
                 while (paused) {
                     try {
@@ -57,6 +57,7 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
+            // 1. Delete dead animals
             List<T> deadObjects = new ArrayList<>();
             for (T object : this.objects) {
                 if (object instanceof Animal animal && animal.isDead()) {
@@ -66,6 +67,7 @@ public class Simulation<T, P> implements Runnable {
             }
             this.objects.removeAll(deadObjects);
 
+            // 2. Move animals
             for (T object : this.objects) {
                 this.map.move(object);
 
@@ -74,8 +76,7 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
-            map.growPlants(dailyPlantGrowth);
-
+            // 3. Eat grass
             for (T element : map.getElements()) {
                 if (element instanceof Grass grass) {
                     T objectAtPos = map.objectAt((P) grass.getPosition());
@@ -87,6 +88,23 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
+            // 4. Breed animals
+            if (map instanceof AbstractWorldMap abstractMap) {
+                List<Animal> children = abstractMap.breedAnimals(minBreedingEnergy, breedingCost, minMutations, maxMutations);
+
+                for (Animal child : children) {
+                    try {
+                        this.map.place((T) child);
+                        this.objects.add((T) child);
+                    } catch (IncorrectPositionException e) {
+                        IO.println("Warning: " + e);
+                    }
+                }
+            }
+
+            // 5. Grow plants
+            map.growPlants(dailyPlantGrowth);
+            
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {

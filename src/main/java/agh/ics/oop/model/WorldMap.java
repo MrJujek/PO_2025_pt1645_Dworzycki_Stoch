@@ -1,16 +1,16 @@
 package agh.ics.oop.model;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 /**
  * The interface responsible for interacting with the map of the world.
  * Assumes that MoveDirection class is defined.
  *
- * @author apohllo, idzik, MrJujek
- *
  * @param <T> The type of elements stored on the map.
  * @param <P> The type of position used by the map.
+ * @author apohllo, idzik, MrJujek
  */
 public interface WorldMap<T, P> extends MoveValidator<P> {
 
@@ -56,6 +56,14 @@ public interface WorldMap<T, P> extends MoveValidator<P> {
     T objectAt(P position);
 
     /**
+     * Return a list of elements at a given position.
+     *
+     * @param position The position to check.
+     * @return A list of elements at the position, or an empty list if none.
+     */
+    List<T> getElementsAt(P position);
+
+    /**
      * @return a collection of all elements on the map.
      */
     Collection<T> getElements();
@@ -77,7 +85,8 @@ public interface WorldMap<T, P> extends MoveValidator<P> {
 
     /**
      * Adds new plants to the map.
-     * @param count
+     *
+     * @param count Number of plants that will grow.
      */
     void growPlants(int count);
 }

@@ -4,22 +4,34 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
 
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="agh.ics.oop.presenter.StartPresenter"
-      minHeight="400.0" minWidth="500.0">
+      minHeight="400.0" minWidth="500.0"
+      spacing="10"
+      alignment="CENTER">
 
-    <Label text="Simulation Configurator" style="-fx-font-size: 18px; -fx-font-weight: bold" />
+    <padding>
+        <Insets top="20" right="50" bottom="20" left="50"/>
+    </padding>
 
-    <TextField fx:id="movesTextField" text="500" promptText="Enter days count" />
+    <Label text="Konfigurator Symulacji" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 0 0 10 0;"/>
 
-    <TextField fx:id="initialEnergy" text="10" promptText="Enter initial energy" />
+    <Label text="Liczba dni symulacji:"/>
+    <TextField fx:id="movesTextField" text="500" promptText="Podaj liczbę dni"/>
 
-    <TextField fx:id="dailyEnergyCost" text="1" promptText="Enter daily energy cost" />
+    <Label text="Początkowa energia:"/>
+    <TextField fx:id="initialEnergy" text="10" promptText="Podaj energię startową"/>
 
-    <TextField fx:id="dailyPlantGrowth" text="1" promptText="Enter daily plant growth" />
+    <Label text="Dzienny koszt energii:"/>
+    <TextField fx:id="dailyEnergyCost" text="1" promptText="Podaj dzienny koszt"/>
 
-    <Button text="Start New Simulation" onAction="#onSimulationStartClicked" />
+    <Label text="Dzienna liczba nowych roślin:"/>
+    <TextField fx:id="dailyPlantGrowth" text="1" promptText="Podaj liczbę roślin"/>
+
+    <Region prefHeight="10.0"/>
+    <Button text="Rozpocznij Symulację" onAction="#onSimulationStartClicked"/>
+
 </VBox>
-

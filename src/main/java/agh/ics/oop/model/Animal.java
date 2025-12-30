@@ -104,6 +104,14 @@ public class Animal implements WorldElement {
         this.energy += energy;
     }
 
+    public void subtractEnergy(int energy) {
+        this.energy -= energy;
+    }
+
+    public Genotype getGenotype() {
+        return this.genotype;
+    }
+
     public void move(MoveValidator<Vector2d> validator) {
         int nextGene = this.genotype.getNextGene();
         for (int i = 0; i < nextGene; i++) {
@@ -133,5 +141,9 @@ public class Animal implements WorldElement {
         }
 
         this.energy -= this.dailyEnergyCost;
+    }
+
+    public boolean canBreed(int minBreedingEnergy) {
+        return this.energy >= minBreedingEnergy;
     }
 }
