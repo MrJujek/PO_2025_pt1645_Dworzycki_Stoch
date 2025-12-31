@@ -14,6 +14,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class SimulationPresenter implements MapChangeListener {
     private static final double CELL_WIDTH = 40.0;
@@ -29,10 +31,8 @@ public class SimulationPresenter implements MapChangeListener {
     private Button simulationPauseButton;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
-    private int daysCount;
-    private int initialEnergy;
-    private int dailyEnergyCost;
-    private int dailyPlantGrowth;
+    private SimulationConfiguration configuration;
+
     private SimulationEngine engine;
     private boolean allPaused = false;
 
@@ -40,28 +40,23 @@ public class SimulationPresenter implements MapChangeListener {
         this.worldMap = worldMap;
     }
 
-    public void setInitialEnergy(int initialEnergy) {
-        this.initialEnergy = initialEnergy;
-    }
-
-    public void setDailyEnergyCost(int dailyEnergyCost) {
-        this.dailyEnergyCost = dailyEnergyCost;
-    }
-
-    public void setDaysCount(int daysCount) {
-        this.daysCount = daysCount;
-    }
-
-    public void setDailyPlantGrowth(int dailyPlantGrowth) {
-        this.dailyPlantGrowth = dailyPlantGrowth;
+    public void setConfiguration(SimulationConfiguration configuration) {
+        this.configuration = configuration;
     }
 
     public void runSimulation() {
-        List<WorldElement> animals = List.of(
-                new Animal(new Vector2d(2, 2), new Genotype(8), initialEnergy, dailyEnergyCost),
-                new Animal(new Vector2d(3, 3), new Genotype(8), initialEnergy, dailyEnergyCost));
+        if (configuration == null) {
+            return;
+        }
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, daysCount, dailyPlantGrowth);
+        List<WorldElement> animals = Stream.generate(() -> {
+            Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
+            Genotype genotype = new Genotype(configuration.genomeLength());
+
+            return new Animal(position, genotype, configuration.startEnergy(), configuration.dailyEnergyCost());
+        }).limit(configuration.animalCount()).collect(Collectors.toList());
+
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, configuration.daysCount(), configuration.dailyPlantGrowth());
 
         engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
@@ -77,7 +72,6 @@ public class SimulationPresenter implements MapChangeListener {
             simulationPauseButton.setText("||");
         }
     }
-
 
     public void drawMap() {
         if (worldMap == null) {
@@ -176,6 +170,4 @@ public class SimulationPresenter implements MapChangeListener {
             moveInfoLabel.setText(message);
         });
     }
-
-
 }

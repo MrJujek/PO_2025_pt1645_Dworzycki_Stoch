@@ -2,6 +2,7 @@ package agh.ics.oop.presenter;
 
 import agh.ics.oop.model.AbstractWorldMap;
 import agh.ics.oop.model.ClassicMap;
+import agh.ics.oop.model.SimulationConfiguration;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -13,31 +14,54 @@ import java.io.IOException;
 
 public class StartPresenter {
     @FXML
-    private TextField movesTextField;
-    @FXML
     private TextField initialEnergy;
     @FXML
     private TextField dailyEnergyCost;
     @FXML
     private TextField dailyPlantGrowth;
-
+    @FXML
+    private TextField mapWidth;
+    @FXML
+    private TextField mapHeight;
+    @FXML
+    private TextField animalCount;
+    @FXML
+    private TextField plantCount;
+    @FXML
+    private TextField daysCount;
+    @FXML
+    private TextField genomeLength;
 
     @FXML
     private void onSimulationStartClicked() {
         try {
-            AbstractWorldMap map = new ClassicMap(10, 10, 10, 0.8);
+            SimulationConfiguration configuration = new SimulationConfiguration(
+                    Integer.parseInt(mapWidth.getText()),
+                    Integer.parseInt(mapHeight.getText()),
+                    Integer.parseInt(initialEnergy.getText()),
+                    Integer.parseInt(dailyEnergyCost.getText()),
+                    Integer.parseInt(dailyPlantGrowth.getText()),
+                    Integer.parseInt(plantCount.getText()),
+                    Integer.parseInt(animalCount.getText()),
+                    Integer.parseInt(genomeLength.getText()),
+                    Integer.parseInt(daysCount.getText()),
+                    0.8);
+
+            AbstractWorldMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
+
             IO.println("Simulation started");
-            startSimulationWindow(map, Integer.parseInt(movesTextField.getText()), Integer.parseInt(initialEnergy.getText()), Integer.parseInt(dailyEnergyCost.getText()), Integer.parseInt(dailyPlantGrowth.getText()));
+
+            startSimulationWindow(map, configuration);
 
         } catch (IllegalArgumentException e) {
-            System.err.println("Error parsing moves: " + e.getMessage());
+            System.err.println("Error parsing configuration: " + e.getMessage());
 
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    private void startSimulationWindow(AbstractWorldMap map, int moveCount, int initialEnergy, int dailyEnergyCost, int dailyPlantGrowth) throws IOException {
+    private void startSimulationWindow(AbstractWorldMap map, SimulationConfiguration configuration) throws IOException {
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
         BorderPane viewRoot = loader.load();
@@ -45,10 +69,7 @@ public class StartPresenter {
         SimulationPresenter presenter = loader.getController();
 
         presenter.setWorldMap(map);
-        presenter.setDaysCount(moveCount);
-        presenter.setInitialEnergy(initialEnergy);
-        presenter.setDailyEnergyCost(dailyEnergyCost);
-        presenter.setDailyPlantGrowth(dailyPlantGrowth);
+        presenter.setConfiguration(configuration);
 
         map.addObserver(presenter);
 

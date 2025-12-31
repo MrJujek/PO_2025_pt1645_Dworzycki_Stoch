@@ -1,37 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
-
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml"
+      xmlns="http://javafx.com/javafx"
       fx:controller="agh.ics.oop.presenter.StartPresenter"
-      minHeight="400.0" minWidth="500.0"
-      spacing="10"
-      alignment="CENTER">
+      spacing="15"
+      alignment="CENTER"
+      minHeight="600.0" minWidth="450.0">
 
     <padding>
-        <Insets top="20" right="50" bottom="20" left="50"/>
+        <Insets top="20" right="20" bottom="20" left="20"/>
     </padding>
 
-    <Label text="Konfigurator Symulacji" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 0 0 10 0;"/>
+    <Label text="Konfiguracja Symulacji" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
 
-    <Label text="Liczba dni symulacji:"/>
-    <TextField fx:id="movesTextField" text="500" promptText="Podaj liczbę dni"/>
+    <Separator prefWidth="200.0"/>
 
-    <Label text="Początkowa energia:"/>
-    <TextField fx:id="initialEnergy" text="10" promptText="Podaj energię startową"/>
+    <Label text="Wymiary Mapy" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+    <HBox spacing="15" alignment="CENTER">
+        <VBox alignment="CENTER_LEFT">
+            <Label text="Szerokość:" style="-fx-font-size: 11px;"/>
+            <TextField fx:id="mapWidth" text="20" prefWidth="80"/>
+        </VBox>
+        <VBox alignment="CENTER_LEFT">
+            <Label text="Wysokość:" style="-fx-font-size: 11px;"/>
+            <TextField fx:id="mapHeight" text="20" prefWidth="80"/>
+        </VBox>
+    </HBox>
 
-    <Label text="Dzienny koszt energii:"/>
-    <TextField fx:id="dailyEnergyCost" text="1" promptText="Podaj dzienny koszt"/>
+    <Label text="Populacja Startowa" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+    <HBox spacing="15" alignment="CENTER">
+        <VBox alignment="CENTER_LEFT">
+            <Label text="Zwierzęta:" style="-fx-font-size: 11px;"/>
+            <TextField fx:id="animalCount" text="15" prefWidth="80"/>
+        </VBox>
+        <VBox alignment="CENTER_LEFT">
+            <Label text="Rośliny:" style="-fx-font-size: 11px;"/>
+            <TextField fx:id="plantCount" text="100" prefWidth="80"/>
+        </VBox>
+    </HBox>
 
-    <Label text="Dzienna liczba nowych roślin:"/>
-    <TextField fx:id="dailyPlantGrowth" text="1" promptText="Podaj liczbę roślin"/>
+    <Separator prefWidth="200.0"/>
 
-    <Region prefHeight="10.0"/>
-    <Button text="Rozpocznij Symulację" onAction="#onSimulationStartClicked"/>
+    <Label text="Parametry Środowiska" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
 
+    <GridPane vgap="10" hgap="15" alignment="CENTER">
+        <columnConstraints>
+            <ColumnConstraints halignment="RIGHT" minWidth="120"/>
+            <ColumnConstraints halignment="LEFT" minWidth="150"/>
+        </columnConstraints>
+
+        <Label text="Energia startowa:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="initialEnergy" text="100" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Koszt ruchu (energia):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="dailyEnergyCost" text="5" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Wzrost roślin (ilość):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="dailyPlantGrowth" text="10" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Długość genomu:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="genomeLength" text="8" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        
+        <Label text="Liczba dni symulacji:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <TextField fx:id="daysCount" text="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+    </GridPane>
+
+    <Separator prefWidth="200.0"/>
+
+    <Button text="Rozpocznij Symulację" onAction="#onSimulationStartClicked"
+            style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand;"/>
 </VBox>
