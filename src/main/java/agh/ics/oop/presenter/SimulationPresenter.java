@@ -53,10 +53,10 @@ public class SimulationPresenter implements MapChangeListener {
             Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
             Genotype genotype = new Genotype(configuration.genomeLength());
 
-            return new Animal(position, genotype, configuration.startEnergy(), configuration.dailyEnergyCost());
+            return new Animal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost());
         }).limit(configuration.animalCount()).collect(Collectors.toList());
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, configuration.daysCount(), configuration.dailyPlantGrowth());
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, configuration);
 
         engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();

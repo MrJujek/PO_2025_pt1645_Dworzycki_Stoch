@@ -14,23 +14,33 @@ import java.io.IOException;
 
 public class StartPresenter {
     @FXML
+    private TextField mapWidth;
+    @FXML
+    private TextField mapHeight;
+    @FXML
     private TextField initialEnergy;
     @FXML
     private TextField dailyEnergyCost;
     @FXML
     private TextField dailyPlantGrowth;
     @FXML
-    private TextField mapWidth;
-    @FXML
-    private TextField mapHeight;
+    private TextField plantCount;
     @FXML
     private TextField animalCount;
     @FXML
-    private TextField plantCount;
-    @FXML
-    private TextField daysCount;
-    @FXML
     private TextField genomeLength;
+    @FXML
+    private TextField simulationSpan;
+    @FXML
+    private TextField eatenEnergy;
+    @FXML
+    private TextField minBreedingEnergy;
+    @FXML
+    private TextField breedingCost;
+    @FXML
+    private TextField minMutations;
+    @FXML
+    private TextField maxMutations;
 
     @FXML
     private void onSimulationStartClicked() {
@@ -44,8 +54,14 @@ public class StartPresenter {
                     Integer.parseInt(plantCount.getText()),
                     Integer.parseInt(animalCount.getText()),
                     Integer.parseInt(genomeLength.getText()),
-                    Integer.parseInt(daysCount.getText()),
-                    0.8);
+                    Integer.parseInt(simulationSpan.getText()),
+                    Integer.parseInt(eatenEnergy.getText()),
+                    Integer.parseInt(minBreedingEnergy.getText()),
+                    Integer.parseInt(breedingCost.getText()),
+                    Integer.parseInt(minMutations.getText()),
+                    Integer.parseInt(maxMutations.getText()),
+                    0.8
+            );
 
             AbstractWorldMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
 

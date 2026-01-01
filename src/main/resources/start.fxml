@@ -56,17 +56,31 @@
         <TextField fx:id="initialEnergy" text="100" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
         <Label text="Koszt ruchu (energia):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="dailyEnergyCost" text="5" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <TextField fx:id="dailyEnergyCost" text="1" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
         <Label text="Wzrost roślin (ilość):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <TextField fx:id="dailyPlantGrowth" text="10" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
         <Label text="Długość genomu:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
         <TextField fx:id="genomeLength" text="8" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-        
-        <Label text="Liczba dni symulacji:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-        <TextField fx:id="daysCount" text="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
+        <Label text="Energia z jedzenia:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextField fx:id="eatenEnergy" text="1" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Liczba dni symulacji:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <TextField fx:id="simulationSpan" text="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+        <Label text="Min. energia do rozmnażania:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+        <TextField fx:id="minBreedingEnergy" text="10" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+        <Label text="Koszt rozmnażania:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+        <TextField fx:id="breedingCost" text="5" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+        <Label text="Min. mutacje:" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+        <TextField fx:id="minMutations" text="0" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+        <Label text="Max. mutacje:" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+        <TextField fx:id="maxMutations" text="5" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
     </GridPane>
 
     <Separator prefWidth="200.0"/>
