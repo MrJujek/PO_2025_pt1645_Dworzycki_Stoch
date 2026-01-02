@@ -9,32 +9,51 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AnimalEatingTest {
 
+    private SimulationConfiguration createConfig(int days) {
+        return new SimulationConfiguration(
+                10, 10,
+                10,
+                1,
+                0,
+                0,
+                0,
+                5,
+                days,
+                1,
+                5,
+                2,
+                0,
+                5,
+                0.8);
+    }
+
     @Test
     void animalShouldEatGrass() {
         // Given
-        ClassicMap map = new ClassicMap(10, 10, 10, 0); // 1 grass
+        ClassicMap map = new ClassicMap(10, 10, 10, 0);
 
         // When
         Vector2d targetGrassPos = map.getElements().stream()
                 .filter(e -> e instanceof Grass)
                 .map(WorldElement::getPosition)
+                .filter(p -> p.getY() > 0 && p.getY() < 10)
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new IllegalStateException("No suitable grass found"));
 
         Vector2d animalStartPos = targetGrassPos.subtract(MapDirection.NORTH.toUnitVector());
 
         Animal animal = new Animal(MapDirection.NORTH, animalStartPos, new Genotype(List.of(0)), 10, 1);
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(animal), 1, 0);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(animal), createConfig(1));
 
         // When
         simulation.run();
 
         // Then
         assertEquals(targetGrassPos, animal.getPosition());
-        assertEquals(10, animal.getEnergy()); // 10 - 1 + 1 = 10
+        assertEquals(10, animal.getEnergy());
 
-        assertFalse(map.objectAt(targetGrassPos) instanceof Grass);
+        assertInstanceOf(Animal.class, map.objectAt(targetGrassPos));
         assertEquals(animal, map.objectAt(targetGrassPos));
 
         boolean grassExists = map.getElements().stream()
@@ -49,15 +68,16 @@ class AnimalEatingTest {
         Vector2d targetGrassPos = map.getElements().stream()
                 .filter(e -> e instanceof Grass)
                 .map(WorldElement::getPosition)
+                .filter(p -> p.getY() > 0 && p.getY() < 10)
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new IllegalStateException("No suitable grass found"));
 
         Vector2d startPos = targetGrassPos.subtract(MapDirection.NORTH.toUnitVector());
 
         Animal strong = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0)), 20, 1);
         Animal weak = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0)), 10, 1);
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(strong, weak), 1, 0);
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(strong, weak), createConfig(1));
 
         // When
         simulation.run();

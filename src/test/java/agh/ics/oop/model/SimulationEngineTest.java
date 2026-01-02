@@ -9,9 +9,28 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 class SimulationEngineTest {
+
+    private SimulationConfiguration createConfig(int days) {
+        return new SimulationConfiguration(
+                10, 10,
+                10,
+                1,
+                0,
+                0,
+                0,
+                5,
+                days,
+                1,
+                5,
+                2,
+                0,
+                5,
+                0.8);
+    }
+
     @Test
     void runAsyncThreadPoolShouldFinishAllSimulations() throws InterruptedException {
-        //given
+        // given
         int simulationCount = 100;
         List<Simulation<?, ?>> simulations = new ArrayList<>();
 
@@ -23,17 +42,17 @@ class SimulationEngineTest {
             map.addObserver(((worldMap, message) -> totalUpdates.incrementAndGet()));
 
             List<WorldElement> animals = List.of(new Animal());
-            simulations.add(new Simulation<>(map, animals, 2, 1));
+            simulations.add(new Simulation<>(map, animals, createConfig(2)));
         }
 
-        //then
+        // then
         SimulationEngine engine = new SimulationEngine(simulations);
 
         engine.runAsyncInThreadPool();
 
         engine.awaitSimulationsEnd();
 
-        //when
+        // when
         Assertions.assertEquals(300, totalUpdates.get());
     }
 }

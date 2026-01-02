@@ -6,23 +6,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Simulation<T, P> implements Runnable {
-    final private int simulationSpan;
     final private List<T> objects;
     final private WorldMap<T, P> map;
-    final private int dailyPlantGrowth;
-    private volatile boolean paused = false;
+    final private SimulationConfiguration configuration;
     private final Object lock = new Object();
-    final private int eatenEnergy = 1;
-    final private int minBreedingEnergy = 5;
-    final private int breedingCost = 2;
-    final private int minMutations = 0;
-    final private int maxMutations = 5;
+    private volatile boolean paused = false;
 
-    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, int simulationSpan, int dailyPlantGrowth) {
-        this.simulationSpan = simulationSpan;
+    public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, SimulationConfiguration configuration) {
         this.map = map;
         this.objects = new ArrayList<>();
-        this.dailyPlantGrowth = dailyPlantGrowth;
+        this.configuration = configuration;
 
         for (T object : objectsToPlace) {
             try {
@@ -42,11 +35,11 @@ public class Simulation<T, P> implements Runnable {
     public void run() {
         int numberOfObjects = this.objects.size();
 
-        if (simulationSpan == 0 || numberOfObjects == 0) {
+        if (configuration.simulationSpan() == 0 || numberOfObjects == 0) {
             return;
         }
 
-        for (int day = 1; day <= simulationSpan; day++) {
+        for (int day = 1; day <= configuration.simulationSpan(); day++) {
             synchronized (lock) {
                 while (paused) {
                     try {
@@ -82,7 +75,7 @@ public class Simulation<T, P> implements Runnable {
                     T objectAtPos = map.objectAt((P) grass.getPosition());
 
                     if (objectAtPos instanceof Animal animal) {
-                        animal.eat(eatenEnergy);
+                        animal.eat(configuration.eatenEnergy());
                         map.remove(element);
                     }
                 }
@@ -90,7 +83,7 @@ public class Simulation<T, P> implements Runnable {
 
             // 4. Breed animals
             if (map instanceof AbstractWorldMap abstractMap) {
-                List<Animal> children = abstractMap.breedAnimals(minBreedingEnergy, breedingCost, minMutations, maxMutations);
+                List<Animal> children = abstractMap.breedAnimals(configuration.minBreedingEnergy(), configuration.breedingCost(), configuration.minMutations(), configuration.maxMutations());
 
                 for (Animal child : children) {
                     try {
@@ -103,8 +96,8 @@ public class Simulation<T, P> implements Runnable {
             }
 
             // 5. Grow plants
-            map.growPlants(dailyPlantGrowth);
-            
+            map.growPlants(configuration.dailyPlantGrowth());
+
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {
