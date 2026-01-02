@@ -41,6 +41,8 @@ public class StartPresenter {
     private TextField minMutations;
     @FXML
     private TextField maxMutations;
+    @FXML
+    private TextField jungleSpawnProbability;
 
     @FXML
     private void onSimulationStartClicked() {
@@ -60,7 +62,7 @@ public class StartPresenter {
                     Integer.parseInt(breedingCost.getText()),
                     Integer.parseInt(minMutations.getText()),
                     Integer.parseInt(maxMutations.getText()),
-                    0.8
+                    (double) Integer.parseInt(jungleSpawnProbability.getText()) / 100
             );
 
             AbstractWorldMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());

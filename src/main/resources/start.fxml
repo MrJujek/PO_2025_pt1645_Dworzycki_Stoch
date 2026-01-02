@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
 <VBox xmlns:fx="http://javafx.com/fxml"
       xmlns="http://javafx.com/javafx"
       fx:controller="agh.ics.oop.presenter.StartPresenter"
@@ -81,6 +82,14 @@
 
         <Label text="Max. mutacje:" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
         <TextField fx:id="maxMutations" text="5" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+
+        <Label text="Procent trawy w dżungli:" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+        <HBox GridPane.rowIndex="10" GridPane.columnIndex="1" spacing="5" alignment="CENTER_LEFT">
+            <children>
+                <TextField fx:id="jungleSpawnProbability" text="80"/>
+                <Text text="\%"/>
+            </children>
+        </HBox>
     </GridPane>
 
     <Separator prefWidth="200.0"/>
