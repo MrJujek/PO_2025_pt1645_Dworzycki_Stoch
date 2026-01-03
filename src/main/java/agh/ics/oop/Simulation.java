@@ -55,15 +55,17 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
-            deleteDeadAnimals();
+            synchronized (this) {
+                deleteDeadAnimals();
 
-            moveAnimals();
+                moveAnimals();
 
-            eatGrass();
+                eatGrass();
 
-            breedAnimals();
+                breedAnimals();
 
-            growPlants();
+                growPlants();
+            }
 
             try {
                 Thread.sleep(500);
