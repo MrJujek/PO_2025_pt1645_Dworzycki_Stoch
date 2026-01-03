@@ -160,11 +160,26 @@ public class SimulationPresenter implements MapChangeListener {
     private void drawObjects(GraphicsContext gc, double minX, double minY) {
         configureFont(gc, Color.RED);
 
+        Genotype popularGenotype = null;
+        if (simulation != null) {
+            popularGenotype = simulation.getMostPopularGenotype();
+        }
+
         for (WorldElement element : worldMap.getElements()) {
             Vector2d position = element.getPosition();
 
             double drawX = (position.getX() - minX) * CELL_WIDTH + OFFSET;
             double drawY = (position.getY() - minY) * CELL_HEIGHT + OFFSET;
+
+            if (element instanceof Animal animal) {
+                if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
+                    gc.setFill(Color.GOLD);
+                    gc.fillOval(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                }
+                gc.setFill(Color.RED);
+            } else {
+                gc.setFill(Color.GREEN);
+            }
 
             gc.fillText(element.toString(), drawX + CELL_WIDTH / 2, drawY + CELL_HEIGHT / 2);
         }
