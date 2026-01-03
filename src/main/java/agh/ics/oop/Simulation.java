@@ -4,6 +4,9 @@ import agh.ics.oop.model.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class Simulation<T, P> implements Runnable {
     final private List<T> objects;
@@ -11,6 +14,8 @@ public class Simulation<T, P> implements Runnable {
     final private SimulationConfiguration configuration;
     private final Object lock = new Object();
     private volatile boolean paused = false;
+    private int deadAnimalCount = 0;
+    private int totalDeadAnimalAge = 0;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, SimulationConfiguration configuration) {
         this.map = map;
@@ -56,6 +61,8 @@ public class Simulation<T, P> implements Runnable {
                 if (object instanceof Animal animal && animal.isDead()) {
                     this.map.remove(object);
                     deadObjects.add(object);
+                    deadAnimalCount++;
+                    totalDeadAnimalAge += animal.getAge();
                 }
             }
             this.objects.removeAll(deadObjects);
@@ -114,5 +121,48 @@ public class Simulation<T, P> implements Runnable {
                 lock.notifyAll();
             }
         }
+    }
+
+    public synchronized int getAnimalCount() {
+        return (int) objects.stream().filter(o -> o instanceof Animal).count();
+    }
+
+    public synchronized int getPlantCount() {
+        return (int) map.getElements().stream().filter(o -> o instanceof Grass).count();
+    }
+
+    public synchronized int getFreeFieldCount() {
+        Boundary bounds = map.getCurrentBounds();
+        int width = bounds.upperRight().getX() - bounds.lowerLeft().getX() + 1;
+        int height = bounds.upperRight().getY() - bounds.lowerLeft().getY() + 1;
+
+        int occupied = (int) map.getElements().stream().map(e -> ((WorldElement) e).getPosition()).distinct().count();
+        return width * height - occupied;
+    }
+
+    public synchronized Genotype getMostPopularGenotype() {
+        return objects.stream()
+                .filter(o -> o instanceof Animal)
+                .map(o -> ((Animal) o).getGenotype())
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
+    }
+
+    public synchronized double getAverageEnergy() {
+        return objects.stream()
+                .filter(o -> o instanceof Animal)
+                .mapToInt(o -> ((Animal) o).getEnergy())
+                .average()
+                .orElse(0.0);
+    }
+
+    public synchronized double getAverageLifespan() {
+        int totalAliveAnimalAge = map.getElements().stream().filter(o -> o instanceof Animal).map(o -> ((Animal) o).getAge()).filter(o -> o > 0).mapToInt(Integer::intValue).sum();
+        int aliveAnimalCount = (int) map.getElements().stream().filter(o -> o instanceof Animal).count();
+
+        return (double) (totalAliveAnimalAge + totalDeadAnimalAge) / (deadAnimalCount + aliveAnimalCount);
     }
 }

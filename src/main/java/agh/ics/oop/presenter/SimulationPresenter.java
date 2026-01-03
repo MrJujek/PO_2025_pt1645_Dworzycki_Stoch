@@ -29,9 +29,23 @@ public class SimulationPresenter implements MapChangeListener {
     private Canvas mapCanvas;
     @FXML
     private Button simulationPauseButton;
+    @FXML
+    private Label animalCountLabel;
+    @FXML
+    private Label plantCountLabel;
+    @FXML
+    private Label freeFieldsLabel;
+    @FXML
+    private Label mostPopularGenotypeLabel;
+    @FXML
+    private Label avgEnergyLabel;
+    @FXML
+    private Label avgLifespanLabel;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
     private SimulationConfiguration configuration;
+
+    private Simulation<WorldElement, Vector2d> simulation;
 
     private SimulationEngine engine;
     private boolean allPaused = false;
@@ -56,7 +70,7 @@ public class SimulationPresenter implements MapChangeListener {
             return new Animal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost());
         }).limit(configuration.animalCount()).collect(Collectors.toList());
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(worldMap, animals, configuration);
+        simulation = new Simulation<>(worldMap, animals, configuration);
 
         engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
@@ -168,6 +182,31 @@ public class SimulationPresenter implements MapChangeListener {
         Platform.runLater(() -> {
             drawMap();
             moveInfoLabel.setText(message);
+            updateStats();
         });
+    }
+
+    private void updateStats() {
+        if (simulation == null) {
+            return;
+        }
+
+        if (animalCountLabel != null)
+            animalCountLabel.setText(String.valueOf(simulation.getAnimalCount()));
+        if (plantCountLabel != null)
+            plantCountLabel.setText(String.valueOf(simulation.getPlantCount()));
+        if (freeFieldsLabel != null)
+            freeFieldsLabel.setText(String.valueOf(simulation.getFreeFieldCount()));
+
+        if (mostPopularGenotypeLabel != null) {
+            Genotype popular = simulation.getMostPopularGenotype();
+            mostPopularGenotypeLabel.setText(popular != null ? popular.toString() : "-");
+        }
+
+        if (avgEnergyLabel != null)
+            avgEnergyLabel.setText(String.format("%.2f", simulation.getAverageEnergy()));
+        if (avgLifespanLabel != null)
+            avgLifespanLabel.setText(String.format("%.2f", simulation.getAverageLifespan()));
+
     }
 }
