@@ -55,61 +55,77 @@ public class Simulation<T, P> implements Runnable {
                 }
             }
 
-            // 1. Delete dead animals
-            List<T> deadObjects = new ArrayList<>();
-            for (T object : this.objects) {
-                if (object instanceof Animal animal && animal.isDead()) {
-                    this.map.remove(object);
-                    deadObjects.add(object);
-                    deadAnimalCount++;
-                    totalDeadAnimalAge += animal.getAge();
-                }
-            }
-            this.objects.removeAll(deadObjects);
+            deleteDeadAnimals();
 
-            // 2. Move animals
-            for (T object : this.objects) {
-                this.map.move(object);
+            moveAnimals();
 
-                if (object instanceof Animal animal) {
-                    animal.incrementAge();
-                }
-            }
+            eatGrass();
 
-            // 3. Eat grass
-            for (T element : map.getElements()) {
-                if (element instanceof Grass grass) {
-                    T objectAtPos = map.objectAt((P) grass.getPosition());
+            breedAnimals();
 
-                    if (objectAtPos instanceof Animal animal) {
-                        animal.eat(configuration.eatenEnergy());
-                        map.remove(element);
-                    }
-                }
-            }
-
-            // 4. Breed animals
-            if (map instanceof AbstractWorldMap abstractMap) {
-                List<Animal> children = abstractMap.breedAnimals(configuration.minBreedingEnergy(), configuration.breedingCost(), configuration.minMutations(), configuration.maxMutations());
-
-                for (Animal child : children) {
-                    try {
-                        this.map.place((T) child);
-                        this.objects.add((T) child);
-                    } catch (IncorrectPositionException e) {
-                        IO.println("Warning: " + e);
-                    }
-                }
-            }
-
-            // 5. Grow plants
-            map.growPlants(configuration.dailyPlantGrowth());
+            growPlants();
 
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {
                 IO.println("Simulation interrupted");
                 break;
+            }
+        }
+    }
+
+    public void deleteDeadAnimals() {
+        List<T> deadObjects = new ArrayList<>();
+
+        for (T object : this.objects) {
+            if (object instanceof Animal animal && animal.isDead()) {
+                this.map.remove(object);
+                deadObjects.add(object);
+                deadAnimalCount++;
+                totalDeadAnimalAge += animal.getAge();
+            }
+        }
+        this.objects.removeAll(deadObjects);
+    }
+
+    public void moveAnimals() {
+        for (T object : this.objects) {
+            this.map.move(object);
+
+            if (object instanceof Animal animal) {
+                animal.incrementAge();
+            }
+        }
+    }
+
+    private void eatGrass() {
+        for (T element : map.getElements()) {
+            if (element instanceof Grass grass) {
+                T objectAtPos = map.objectAt((P) grass.getPosition());
+
+                if (objectAtPos instanceof Animal animal) {
+                    animal.eat(configuration.eatenEnergy());
+                    map.remove(element);
+                }
+            }
+        }
+    }
+
+    private void growPlants() {
+        map.growPlants(configuration.dailyPlantGrowth());
+    }
+
+    private void breedAnimals() {
+        if (map instanceof AbstractWorldMap abstractMap) {
+            List<Animal> children = abstractMap.breedAnimals(configuration.minBreedingEnergy(), configuration.breedingCost(), configuration.minMutations(), configuration.maxMutations());
+
+            for (Animal child : children) {
+                try {
+                    this.map.place((T) child);
+                    this.objects.add((T) child);
+                } catch (IncorrectPositionException e) {
+                    IO.println("Warning: " + e);
+                }
             }
         }
     }
