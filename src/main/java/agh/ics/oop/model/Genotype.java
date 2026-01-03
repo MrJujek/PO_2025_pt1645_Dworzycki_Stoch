@@ -6,8 +6,8 @@ import java.util.Random;
 
 
 public class Genotype {
-    private int activeGene = 0;
     private final List<Integer> genotype;
+    private int activeGene = 0;
 
     public Genotype(int numGene) {
         List<Integer> temp = new ArrayList<>();
@@ -68,5 +68,25 @@ public class Genotype {
             activeGene = 0;
             return genotype.getFirst();
         }
+    }
+
+    @Override
+    public String toString() {
+        return genotype.toString();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        Genotype genotype1 = (Genotype) o;
+        return genotype.equals(genotype1.genotype);
+    }
+
+    @Override
+    public int hashCode() {
+        return genotype.hashCode();
     }
 }

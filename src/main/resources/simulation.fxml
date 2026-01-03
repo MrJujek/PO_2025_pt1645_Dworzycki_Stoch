@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.canvas.Canvas?>
-<?import javafx.scene.control.Button?>
-
-<BorderPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            xmlns="http://javafx.com/javafx"
             minHeight="600.0" minWidth="850.0"
             fx:controller="agh.ics.oop.presenter.SimulationPresenter">
     <top>
@@ -22,4 +20,24 @@
             <Canvas fx:id="mapCanvas" width="500" height="500"/>
         </VBox>
     </center>
+
+    <left>
+        <VBox spacing="10" alignment="TOP_LEFT"
+              style="-fx-padding: 10; -fx-background-color: lightgrey; -fx-border-width: 0 0 0 1" minWidth="200">
+            <Label text="Simulation Statistics" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <Label text="Animals:"/>
+            <Label fx:id="animalCountLabel" text="0" style="-fx-font-weight: bold;"/>
+            <Label text="Plants:"/>
+            <Label fx:id="plantCountLabel" text="0" style="-fx-font-weight: bold;"/>
+            <Label text="Free Fields:"/>
+            <Label fx:id="freeFieldsLabel" text="0" style="-fx-font-weight: bold;"/>
+            <Label text="Avg Energy:"/>
+            <Label fx:id="avgEnergyLabel" text="0.0" style="-fx-font-weight: bold;"/>
+            <Label text="Avg Lifespan:"/>
+            <Label fx:id="avgLifespanLabel" text="0.0" style="-fx-font-weight: bold;"/>
+            <Label text="Most Popular Genotype:"/>
+            <Label fx:id="mostPopularGenotypeLabel" text="-" wrapText="true" maxWidth="200"
+                   style="-fx-font-size: 10px;"/>
+        </VBox>
+    </left>
 </BorderPane>

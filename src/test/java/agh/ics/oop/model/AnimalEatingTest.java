@@ -74,8 +74,8 @@ class AnimalEatingTest {
 
         Vector2d startPos = targetGrassPos.subtract(MapDirection.NORTH.toUnitVector());
 
-        Animal strong = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0)), 20, 1);
-        Animal weak = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0)), 10, 1);
+        Animal strong = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0, 0, 0, 0, 0, 0, 0)), 20, 1);
+        Animal weak = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0, 0, 0, 0, 0, 0, 0)), 5, 1);
 
         Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(strong, weak), createConfig(1));
 
@@ -84,6 +84,6 @@ class AnimalEatingTest {
 
         // Then
         assertEquals(20, strong.getEnergy());
-        assertEquals(9, weak.getEnergy());
+        assertEquals(4, weak.getEnergy());
     }
 }
