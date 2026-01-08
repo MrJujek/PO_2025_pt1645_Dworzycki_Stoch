@@ -17,6 +17,10 @@ public class ClassicMap extends AbstractWorldMap {
         growPlants(grassCount);
     }
 
+    public Boundary getJungleBoundary() {
+        return jungleBoundary;
+    }
+
     @Override
     public synchronized boolean canMoveTo(Vector2d position) {
         return position.follows(boundary.lowerLeft()) && position.precedes(boundary.upperRight());
