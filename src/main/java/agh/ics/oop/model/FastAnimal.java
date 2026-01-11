@@ -41,6 +41,7 @@ public class FastAnimal extends Animal {
 
                     this.position = nextPos;
                     if (i >= 1 && ((WorldMap<?, Vector2d>) validator).isOccupied(position)) {
+                        this.energy -= this.dailyEnergyCost;
                         break;
                     }
                 }
