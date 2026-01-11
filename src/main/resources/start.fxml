@@ -91,8 +91,26 @@
             </children>
         </HBox>
     </GridPane>
+    
+    <VBox spacing="15" alignment="CENTER">
+        <CheckBox fx:id="DLC" text="Wariant Szybkie zwierzaki"/>
+        <HBox>
+            <Label text="Energia do dodatkowego ruchu" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+            <TextField fx:id="energyThreshold" text="50" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+        </HBox>
+
+        <HBox>
+            <Label text="Szansa na dodatkowy ruch" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+            <TextField fx:id="" text="AdditionalMoveChance" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+        </HBox>
+        <HBox>
+            <Label text="Max. dodatkowych ruchów" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+            <TextField fx:id="maximumAdditionalMoves" text="5" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+        </HBox>
+    </VBox>
 
     <Separator prefWidth="200.0"/>
+
 
     <Button text="Rozpocznij Symulację" onAction="#onSimulationStartClicked"
             style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand;"/>
