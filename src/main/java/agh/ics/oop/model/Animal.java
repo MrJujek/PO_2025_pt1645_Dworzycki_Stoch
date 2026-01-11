@@ -2,14 +2,14 @@ package agh.ics.oop.model;
 
 
 public class Animal implements WorldElement {
-    private MapDirection direction;
-    private Vector2d position;
-    private int energy = 10;
-    final private Genotype genotype;
-    private int children = 0;
+    protected MapDirection direction;
+    protected Vector2d position;
+    protected int energy = 10;
+    final protected Genotype genotype;
+    protected int children = 0;
 
-    private int age = 0;
-    private int dailyEnergyCost = 1;
+    protected int age = 0;
+    protected int dailyEnergyCost = 1;
 
     public Animal() {
         this.direction = MapDirection.NORTH;

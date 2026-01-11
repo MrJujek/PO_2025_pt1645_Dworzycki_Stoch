@@ -1,0 +1,55 @@
+package agh.ics.oop.model;
+
+public class FastAnimal extends Animal {
+    private final int energyThreshold;
+    private final float AdditionalMoveChance;
+    private final int maximumAdditionalMoves;
+
+    public FastAnimal(Vector2d position, Genotype genotype, int energy, int dailyEnergyCost, int energyThreshold, float AdditionalMoveChance, int maximumAdditionalMoves) {
+        this.maximumAdditionalMoves = maximumAdditionalMoves + 1;
+        this.AdditionalMoveChance = AdditionalMoveChance;
+        this.energyThreshold = energyThreshold;
+        super(position, genotype, energy, dailyEnergyCost);
+    }
+
+    @Override
+    public void move(MoveValidator<Vector2d> validator) {
+        int nextGene = this.genotype.getNextGene();
+        for (int i = 0; i < nextGene; i++) {
+            direction = direction.next();
+        }
+
+        int moveCount = Math.floorDiv(this.energy, this.energyThreshold) + 1;
+        if (validator instanceof WorldMap<?, ?> map) {
+            Boundary bounds = map.getCurrentBounds();
+            for (int i = 0; i < moveCount; i++) {
+                if (maximumAdditionalMoves < i) break;
+                Vector2d moveVector = direction.toUnitVector();
+                Vector2d nextPos = position.add(moveVector);
+                if (nextPos.getY() > bounds.upperRight().getY() || nextPos.getY() < bounds.lowerLeft().getY()) {
+                    direction = direction.reverse();
+                    nextPos = position;
+                } else {
+                    if (nextPos.getX() > bounds.upperRight().getX()) {
+                        nextPos = new Vector2d(bounds.lowerLeft().getX(), nextPos.getY());
+                    } else if (nextPos.getX() < bounds.lowerLeft().getX()) {
+                        nextPos = new Vector2d(bounds.upperRight().getX(), nextPos.getY());
+                    }
+                }
+
+                if (validator.canMoveTo(nextPos)) {
+
+                    this.position = nextPos;
+                    if (i >= 1 && ((WorldMap<?, Vector2d>) validator).isOccupied(position)) {
+                        break;
+                    }
+                }
+                if (Math.random() > this.AdditionalMoveChance) {
+                    break;
+                }
+            }
+        }
+
+        this.energy -= this.dailyEnergyCost;
+    }
+}
