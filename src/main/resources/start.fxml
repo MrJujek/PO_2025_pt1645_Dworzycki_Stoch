@@ -91,9 +91,9 @@
             </children>
         </HBox>
     </GridPane>
-    
+
     <VBox spacing="15" alignment="CENTER">
-        <CheckBox fx:id="DLC" text="Wariant Szybkie zwierzaki"/>
+        <CheckBox fx:id="FastAnimalsDLC" text="Wariant Szybkie zwierzaki"/>
         <HBox>
             <Label text="Energia do dodatkowego ruchu" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
             <TextField fx:id="energyThreshold" text="50" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
@@ -101,7 +101,7 @@
 
         <HBox>
             <Label text="Szansa na dodatkowy ruch" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
-            <TextField fx:id="" text="AdditionalMoveChance" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+            <TextField fx:id="AdditionalMoveChance" text="50" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
         </HBox>
         <HBox>
             <Label text="Max. dodatkowych ruchów" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
