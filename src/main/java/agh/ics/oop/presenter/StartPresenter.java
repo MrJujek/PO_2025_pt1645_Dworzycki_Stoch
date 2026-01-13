@@ -65,9 +65,7 @@ public class StartPresenter {
                     (double) Integer.parseInt(jungleSpawnProbability.getText()) / 100
             );
 
-            AbstractWorldMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
-
-            IO.println("Simulation started");
+            ClassicMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
 
             startSimulationWindow(map, configuration);
 
