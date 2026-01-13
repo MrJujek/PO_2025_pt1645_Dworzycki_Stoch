@@ -42,6 +42,13 @@ public class ClassicMap extends AbstractWorldMap {
     }
 
     @Override
+    public synchronized List<WorldElement> getElementsAt(Vector2d position){
+        List<WorldElement> objectsAtPos = super.getElementsAt(position);
+        objectsAtPos.add(grasses.get(position));
+        return objectsAtPos;
+    }
+
+    @Override
     public synchronized Collection<WorldElement> getElements() {
         Collection<WorldElement> elements = super.getElements();
         elements.addAll(grasses.values());

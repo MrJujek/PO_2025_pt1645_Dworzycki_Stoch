@@ -1,5 +1,7 @@
 package agh.ics.oop.model;
 
+import java.util.List;
+
 public class FastAnimal extends Animal {
     private final int energyThreshold;
     private final float AdditionalMoveChance;
@@ -38,12 +40,16 @@ public class FastAnimal extends Animal {
                 }
 
                 if (validator.canMoveTo(nextPos)) {
-
-                    this.position = nextPos;
-                    if (i >= 1 && ((WorldMap<?, Vector2d>) validator).isOccupied(position)) {
-                        this.energy -= this.dailyEnergyCost;
-                        break;
+                    if (i >= 1) {
+                        //List<WorldElement> objectsAtPos = ((WorldMap<WorldElement, Vector2d>) validator).getElementsAt(position);
+                        //WorldElement grass = objectsAtPos.stream().reduce((element) -> element instanceof Grass).get()
+                        if (((WorldMap<?, Vector2d>) validator).isOccupied(nextPos)) {
+                            this.energy -= this.dailyEnergyCost;
+                            this.position = nextPos;
+                            break;
+                        }
                     }
+                    this.position = nextPos;
                 }
                 if (Math.random() > this.AdditionalMoveChance) {
                     break;
