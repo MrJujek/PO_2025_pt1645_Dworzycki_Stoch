@@ -41,8 +41,12 @@ public class FastAnimal extends Animal {
 
                 if (validator.canMoveTo(nextPos)) {
                     if (i >= 1) {
-                        //List<WorldElement> objectsAtPos = ((WorldMap<WorldElement, Vector2d>) validator).getElementsAt(position);
-                        //WorldElement grass = objectsAtPos.stream().reduce((element) -> element instanceof Grass).get()
+                        List<WorldElement> objectsAtPos = ((WorldMap<WorldElement, Vector2d>) validator).getElementsAt(position);
+
+                        List<WorldElement> grassesAtPos = objectsAtPos.stream().filter((element) -> element instanceof Grass).toList();
+                        if (!grassesAtPos.isEmpty()) {
+                            ((WorldMap<WorldElement, ?>) validator).remove(grassesAtPos.getFirst());
+                        }
                         if (((WorldMap<?, Vector2d>) validator).isOccupied(nextPos)) {
                             this.energy -= this.dailyEnergyCost;
                             this.position = nextPos;
