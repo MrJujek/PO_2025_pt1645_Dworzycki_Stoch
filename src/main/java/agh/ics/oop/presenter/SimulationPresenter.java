@@ -47,6 +47,7 @@ public class SimulationPresenter implements MapChangeListener {
     private Label avgLifespanLabel;
     private Image grassImage;
     private Image steppeImage;
+    private Image plantImage;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
     private SimulationConfiguration configuration;
@@ -69,6 +70,7 @@ public class SimulationPresenter implements MapChangeListener {
         try {
             grassImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/grass.png")));
             steppeImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/steppe.png")));
+            plantImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/plant.png")));
 
             for (MapDirection direction : MapDirection.values()) {
                 String filename = switch (direction) {
@@ -144,7 +146,7 @@ public class SimulationPresenter implements MapChangeListener {
         drawBackground(gc, minX, minY, maxX, maxY);
         drawAxis(gc, minX, maxY, cols, rows);
         drawGridLines(gc, mapWidth, mapHeight, cols, rows);
-        drawObjects(gc, minX, minY);
+        drawObjects(gc, minX, minY, maxY);
     }
 
     private void drawBackground(GraphicsContext gc, double minX, double minY, double maxX, double maxY) {
@@ -242,7 +244,7 @@ public class SimulationPresenter implements MapChangeListener {
         }
     }
 
-    private void drawObjects(GraphicsContext gc, double minX, double minY) {
+    private void drawObjects(GraphicsContext gc, double minX, double minY, double maxY) {
         configureFont(gc, Color.RED);
 
         Genotype popularGenotype = null;
@@ -254,7 +256,7 @@ public class SimulationPresenter implements MapChangeListener {
             Vector2d position = element.getPosition();
 
             double drawX = (position.getX() - minX) * CELL_WIDTH + OFFSET;
-            double drawY = (position.getY() - minY) * CELL_HEIGHT + OFFSET;
+            double drawY = (maxY - position.getY()) * CELL_HEIGHT + OFFSET;
 
             if (element instanceof Animal animal) {
                 if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
@@ -262,8 +264,15 @@ public class SimulationPresenter implements MapChangeListener {
                     gc.fillOval(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                 }
                 gc.setFill(Color.RED);
+            } else if (element instanceof Grass) {
+                if (plantImage != null) {
+                    gc.drawImage(plantImage, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                    continue;
+                } else {
+                    gc.setFill(Color.GREEN);
+                }
             } else {
-                gc.setFill(Color.GREEN);
+                gc.setFill(Color.BLUE);
             }
 
             gc.fillText(element.toString(), drawX + CELL_WIDTH / 2, drawY + CELL_HEIGHT / 2);
