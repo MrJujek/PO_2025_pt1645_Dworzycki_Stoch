@@ -9,11 +9,15 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -22,7 +26,7 @@ public class SimulationPresenter implements MapChangeListener {
     private static final double CELL_HEIGHT = 40.0;
 
     private static final double OFFSET = 40.0;
-
+    private final Map<MapDirection, Image> borderImages = new HashMap<>();
     @FXML
     private Label moveInfoLabel;
     @FXML
@@ -41,6 +45,8 @@ public class SimulationPresenter implements MapChangeListener {
     private Label avgEnergyLabel;
     @FXML
     private Label avgLifespanLabel;
+    private Image grassImage;
+    private Image steppeImage;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
     private SimulationConfiguration configuration;
@@ -56,6 +62,32 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void setConfiguration(SimulationConfiguration configuration) {
         this.configuration = configuration;
+    }
+
+    @FXML
+    public void initialize() {
+        try {
+            grassImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/grass.png")));
+            steppeImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/steppe.png")));
+
+            for (MapDirection direction : MapDirection.values()) {
+                String filename = switch (direction) {
+                    case MapDirection.NORTH -> "border_n.png";
+                    case MapDirection.NORTHEAST -> "border_ne.png";
+                    case MapDirection.EAST -> "border_e.png";
+                    case MapDirection.SOUTHEAST -> "border_se.png";
+                    case MapDirection.SOUTH -> "border_s.png";
+                    case MapDirection.SOUTHWEST -> "border_sw.png";
+                    case MapDirection.WEST -> "border_w.png";
+                    case MapDirection.NORTHWEST -> "border_nw.png";
+                };
+
+                borderImages.put(direction, new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/" + filename))));
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to load images: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     public void runSimulation() {
@@ -109,15 +141,68 @@ public class SimulationPresenter implements MapChangeListener {
 
         GraphicsContext gc = mapCanvas.getGraphicsContext2D();
 
-        clearGrid(gc, mapWidth, mapHeight);
+        drawBackground(gc, minX, minY, maxX, maxY);
         drawAxis(gc, minX, maxY, cols, rows);
         drawGridLines(gc, mapWidth, mapHeight, cols, rows);
         drawObjects(gc, minX, minY);
     }
 
-    private void clearGrid(GraphicsContext gc, double width, double height) {
-        gc.setFill(Color.WHITE);
-        gc.fillRect(0, 0, width, height);
+    private void drawBackground(GraphicsContext gc, double minX, double minY, double maxX, double maxY) {
+        configureFont(gc, Color.BLACK);
+
+        Boundary jungleBounds = null;
+        if (worldMap instanceof ClassicMap classicMap) {
+            jungleBounds = classicMap.getJungleBoundary();
+        }
+
+        int jMinX = jungleBounds != null ? jungleBounds.lowerLeft().getX() : Integer.MAX_VALUE;
+        int jMinY = jungleBounds != null ? jungleBounds.lowerLeft().getY() : Integer.MAX_VALUE;
+        int jMaxX = jungleBounds != null ? jungleBounds.upperRight().getX() : Integer.MIN_VALUE;
+        int jMaxY = jungleBounds != null ? jungleBounds.upperRight().getY() : Integer.MIN_VALUE;
+
+        for (int x = (int) minX; x <= maxX; x++) {
+            for (int y = (int) minY; y <= maxY; y++) {
+                Vector2d pos = new Vector2d(x, y);
+                Image bg = steppeImage;
+
+                if (jungleBounds != null) {
+                    if (pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
+                        bg = grassImage;
+                    } else {
+                        if (x >= jMinX && x <= jMaxX) {
+                            if (y == jMaxY + 1)
+                                bg = borderImages.get(MapDirection.SOUTH);
+                            else if (y == jMinY - 1)
+                                bg = borderImages.get(MapDirection.NORTH);
+                        } else if (y >= jMinY && y <= jMaxY) {
+                            if (x == jMaxX + 1)
+                                bg = borderImages.get(MapDirection.WEST);
+                            else if (x == jMinX - 1)
+                                bg = borderImages.get(MapDirection.EAST);
+                        } else {
+                            if (x == jMaxX + 1 && y == jMaxY + 1)
+                                bg = borderImages.get(MapDirection.SOUTHWEST);
+                            else if (x == jMinX - 1 && y == jMaxY + 1)
+                                bg = borderImages.get(MapDirection.SOUTHEAST);
+                            else if (x == jMaxX + 1 && y == jMinY - 1)
+                                bg = borderImages.get(MapDirection.NORTHWEST);
+                            else if (x == jMinX - 1 && y == jMinY - 1)
+                                bg = borderImages.get(MapDirection.NORTHEAST);
+                        }
+                    }
+                }
+
+                double drawX = (x - minX) * CELL_WIDTH + OFFSET;
+                double drawY = (maxY - y) * CELL_HEIGHT + OFFSET;
+
+                if (bg != null) {
+                    gc.drawImage(bg, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                } else {
+                    gc.setFill(Color.WHITE);
+                    gc.fillRect(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                }
+            }
+        }
     }
 
     private void drawAxis(GraphicsContext gc, double minX, double maxY, double cols, double rows) {
