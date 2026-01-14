@@ -48,10 +48,11 @@ public class SimulationPresenter implements MapChangeListener {
     private Image grassImage;
     private Image steppeImage;
     private Image plantImage;
-
     private WorldMap<WorldElement, Vector2d> worldMap;
     private SimulationConfiguration configuration;
     private FastAnimalsDLCConfiguration fastDLCConfiguration;
+    private GraphicsDLCConfiguration graphicsDLCConfiguration;
+
     private Simulation<WorldElement, Vector2d> simulation;
 
     private SimulationEngine engine;
@@ -63,6 +64,10 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void setFastDLCConfiguration(FastAnimalsDLCConfiguration simulationConfiguration) {
         this.fastDLCConfiguration = simulationConfiguration;
+    }
+
+    public void setGraphicsDLCConfiguration(GraphicsDLCConfiguration graphicsDLCConfiguration) {
+        this.graphicsDLCConfiguration = graphicsDLCConfiguration;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
@@ -142,6 +147,8 @@ public class SimulationPresenter implements MapChangeListener {
             return;
         }
 
+        boolean useImages = graphicsDLCConfiguration != null;
+
         Boundary bounds = worldMap.getCurrentBounds();
         double minX = bounds.lowerLeft().getX();
         double minY = bounds.lowerLeft().getY();
@@ -161,7 +168,7 @@ public class SimulationPresenter implements MapChangeListener {
 
         drawBackground(gc, minX, minY, maxX, maxY);
         drawAxis(gc, minX, maxY, cols, rows);
-        drawGridLines(gc, mapWidth, mapHeight, cols, rows);
+        if (!useImages) drawGridLines(gc, mapWidth, mapHeight, cols, rows);
         drawObjects(gc, minX, minY, maxY);
     }
 
@@ -183,29 +190,33 @@ public class SimulationPresenter implements MapChangeListener {
                 Vector2d pos = new Vector2d(x, y);
                 Image bg = steppeImage;
 
-                if (jungleBounds != null) {
-                    if (pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
-                        bg = grassImage;
-                    } else {
-                        if (x >= jMinX && x <= jMaxX) {
-                            if (y == jMaxY + 1)
-                                bg = borderImages.get(MapDirection.SOUTH);
-                            else if (y == jMinY - 1)
-                                bg = borderImages.get(MapDirection.NORTH);
-                        } else if (y >= jMinY && y <= jMaxY) {
-                            if (x == jMaxX + 1)
-                                bg = borderImages.get(MapDirection.WEST);
-                            else if (x == jMinX - 1)
-                                bg = borderImages.get(MapDirection.EAST);
+                boolean useImages = graphicsDLCConfiguration != null;
+
+                if (useImages) {
+                    if (jungleBounds != null) {
+                        if (pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
+                            bg = grassImage;
                         } else {
-                            if (x == jMaxX + 1 && y == jMaxY + 1)
-                                bg = borderImages.get(MapDirection.SOUTHWEST);
-                            else if (x == jMinX - 1 && y == jMaxY + 1)
-                                bg = borderImages.get(MapDirection.SOUTHEAST);
-                            else if (x == jMaxX + 1 && y == jMinY - 1)
-                                bg = borderImages.get(MapDirection.NORTHWEST);
-                            else if (x == jMinX - 1 && y == jMinY - 1)
-                                bg = borderImages.get(MapDirection.NORTHEAST);
+                            if (x >= jMinX && x <= jMaxX) {
+                                if (y == jMaxY + 1)
+                                    bg = borderImages.get(MapDirection.SOUTH);
+                                else if (y == jMinY - 1)
+                                    bg = borderImages.get(MapDirection.NORTH);
+                            } else if (y >= jMinY && y <= jMaxY) {
+                                if (x == jMaxX + 1)
+                                    bg = borderImages.get(MapDirection.WEST);
+                                else if (x == jMinX - 1)
+                                    bg = borderImages.get(MapDirection.EAST);
+                            } else {
+                                if (x == jMaxX + 1 && y == jMaxY + 1)
+                                    bg = borderImages.get(MapDirection.SOUTHWEST);
+                                else if (x == jMinX - 1 && y == jMaxY + 1)
+                                    bg = borderImages.get(MapDirection.SOUTHEAST);
+                                else if (x == jMaxX + 1 && y == jMinY - 1)
+                                    bg = borderImages.get(MapDirection.NORTHWEST);
+                                else if (x == jMinX - 1 && y == jMinY - 1)
+                                    bg = borderImages.get(MapDirection.NORTHEAST);
+                            }
                         }
                     }
                 }
@@ -213,10 +224,14 @@ public class SimulationPresenter implements MapChangeListener {
                 double drawX = (x - minX) * CELL_WIDTH + OFFSET;
                 double drawY = (maxY - y) * CELL_HEIGHT + OFFSET;
 
-                if (bg != null) {
+                if (useImages && bg != null) {
                     gc.drawImage(bg, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                 } else {
-                    gc.setFill(Color.WHITE);
+                    if (jungleBounds != null && pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
+                        configureFont(gc, Color.FORESTGREEN);
+                    } else {
+                        configureFont(gc, Color.LIGHTGREEN);
+                    }
                     gc.fillRect(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                 }
             }
@@ -268,6 +283,8 @@ public class SimulationPresenter implements MapChangeListener {
             popularGenotype = simulation.getMostPopularGenotype();
         }
 
+        boolean useImages = graphicsDLCConfiguration != null;
+
         for (WorldElement element : worldMap.getElements()) {
             Vector2d position = element.getPosition();
 
@@ -281,11 +298,11 @@ public class SimulationPresenter implements MapChangeListener {
                 }
                 gc.setFill(Color.RED);
             } else if (element instanceof Grass) {
-                if (plantImage != null) {
+                if (useImages && plantImage != null) {
                     gc.drawImage(plantImage, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                     continue;
                 } else {
-                    gc.setFill(Color.GREEN);
+                    gc.setFill(Color.DARKGREEN);
                 }
             } else {
                 gc.setFill(Color.BLUE);

@@ -51,6 +51,9 @@ public class StartPresenter {
     private TextField maximumAdditionalMoves;
     @FXML
     private CheckBox FastAnimalsDLC;
+    @FXML
+    private CheckBox GraphicsDLC;
+
     private ArrayList<DLCConfiguration> DLCConfigurations = new ArrayList<>();
 
     @FXML
@@ -65,6 +68,12 @@ public class StartPresenter {
                 DLCConfigurations.add(FastConfig);
 
             }
+
+            if (GraphicsDLC.isSelected()) {
+                GraphicsDLCConfiguration graphicsConfig = new GraphicsDLCConfiguration();
+                DLCConfigurations.add(graphicsConfig);
+            }
+
             SimulationConfiguration configuration = new SimulationConfiguration(
                     Integer.parseInt(mapWidth.getText()),
                     Integer.parseInt(mapHeight.getText()),
@@ -87,7 +96,6 @@ public class StartPresenter {
 
             startSimulationWindow(map, configuration, DLCConfigurations);
 
-
         } catch (IllegalArgumentException e) {
             System.err.println("Error parsing configuration: " + e.getMessage());
 
@@ -108,6 +116,8 @@ public class StartPresenter {
         for (DLCConfiguration DLCConfiguration : DLCConfigurations) {
             switch (DLCConfiguration) {
                 case FastAnimalsDLCConfiguration fastDLCConfig -> presenter.setFastDLCConfiguration(fastDLCConfig);
+                case GraphicsDLCConfiguration graphicsDLCConfig ->
+                        presenter.setGraphicsDLCConfiguration(graphicsDLCConfig);
             }
         }
 

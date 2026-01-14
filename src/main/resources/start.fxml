@@ -100,6 +100,8 @@
         <Separator prefWidth="200.0"/>
 
         <VBox spacing="10" styleClass="dlc-section">
+            <CheckBox fx:id="GraphicsDLC" text="DLC: Grafika" styleClass="dlc-check-box"/>
+
             <CheckBox fx:id="FastAnimalsDLC" text="Wariant: Szybkie Zwierzaki (DLC)" styleClass="dlc-check-box"/>
 
             <GridPane vgap="8" hgap="10">
