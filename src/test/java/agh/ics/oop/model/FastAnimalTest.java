@@ -199,4 +199,30 @@ class FastAnimalTest {
         Assertions.assertTrue(map.wasRemoved(grass2));
         Assertions.assertFalse(map.wasRemoved(grass3));
     }
+
+    @Test
+    void shouldStopAndConsumeDoubleEnergyOnCollisionInExtraMove() throws IncorrectPositionException {
+        // Given
+        Vector2d startPos = new Vector2d(2, 2);
+        Genotype genotype = new Genotype(new ArrayList<>(List.of(0))); // NORTH
+        int energy = 10;
+        int dailyEnergyCost = 1;
+        int energyThreshold = 5;
+        float additionalMoveChance = 1.0f;
+        int maxAdditionalMoves = 5;
+
+        FastAnimal animal = new FastAnimal(startPos, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
+        MockMap map = new MockMap(new Boundary(new Vector2d(0, 0), new Vector2d(10, 10)));
+
+        Animal obstacle = new Animal(new Vector2d(2, 4));
+        map.place(obstacle);
+
+        // When
+        animal.move(map);
+
+        // Then
+
+        Assertions.assertEquals(new Vector2d(2, 4), animal.getPosition());
+        Assertions.assertEquals(energy - 2 * dailyEnergyCost, animal.getEnergy());
+    }
 }
