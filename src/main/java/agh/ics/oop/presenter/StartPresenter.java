@@ -1,16 +1,16 @@
 package agh.ics.oop.presenter;
 
-import agh.ics.oop.model.AbstractWorldMap;
-import agh.ics.oop.model.ClassicMap;
-import agh.ics.oop.model.SimulationConfiguration;
+import agh.ics.oop.model.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class StartPresenter {
     @FXML
@@ -43,10 +43,28 @@ public class StartPresenter {
     private TextField maxMutations;
     @FXML
     private TextField jungleSpawnProbability;
+    @FXML
+    private TextField energyThreshold;
+    @FXML
+    private TextField AdditionalMoveChance;
+    @FXML
+    private TextField maximumAdditionalMoves;
+    @FXML
+    private CheckBox FastAnimalsDLC;
+    private ArrayList<DLCConfiguration> DLCConfigurations = new ArrayList<>();
 
     @FXML
     private void onSimulationStartClicked() {
+        DLCConfigurations.clear();
         try {
+            if (FastAnimalsDLC.isSelected()) {
+                FastAnimalsDLCConfiguration FastConfig = new FastAnimalsDLCConfiguration(
+                        Integer.parseInt(energyThreshold.getText()),
+                        Integer.parseInt(AdditionalMoveChance.getText()) / 100,
+                        Integer.parseInt(maximumAdditionalMoves.getText()));
+                DLCConfigurations.add(FastConfig);
+
+            }
             SimulationConfiguration configuration = new SimulationConfiguration(
                     Integer.parseInt(mapWidth.getText()),
                     Integer.parseInt(mapHeight.getText()),
@@ -67,7 +85,8 @@ public class StartPresenter {
 
             ClassicMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
 
-            startSimulationWindow(map, configuration);
+            startSimulationWindow(map, configuration, DLCConfigurations);
+
 
         } catch (IllegalArgumentException e) {
             System.err.println("Error parsing configuration: " + e.getMessage());
@@ -77,7 +96,7 @@ public class StartPresenter {
         }
     }
 
-    private void startSimulationWindow(AbstractWorldMap map, SimulationConfiguration configuration) throws IOException {
+    private void startSimulationWindow(AbstractWorldMap map, SimulationConfiguration configuration, ArrayList<DLCConfiguration> DLCConfigurations) throws IOException {
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
         BorderPane viewRoot = loader.load();
@@ -86,6 +105,11 @@ public class StartPresenter {
 
         presenter.setWorldMap(map);
         presenter.setConfiguration(configuration);
+        for (DLCConfiguration DLCConfiguration : DLCConfigurations) {
+            switch (DLCConfiguration) {
+                case FastAnimalsDLCConfiguration fastDLCConfig -> presenter.setFastDLCConfiguration(fastDLCConfig);
+            }
+        }
 
         map.addObserver(presenter);
 

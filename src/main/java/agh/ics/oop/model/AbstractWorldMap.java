@@ -114,7 +114,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
         if (elementsAtPosition != null) {
             return new ArrayList<>(elementsAtPosition);
         }
-        return Collections.emptyList();
+        return new ArrayList<>();
     }
 
     @Override
