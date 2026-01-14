@@ -120,6 +120,12 @@ public class SimulationPresenter implements MapChangeListener {
         engine.runAsync();
     }
 
+    public void stopSimulation() {
+        if (engine != null) {
+            engine.terminate();
+        }
+    }
+
     @FXML
     private void onSimulationPauseClicked() {
         allPaused = !allPaused;

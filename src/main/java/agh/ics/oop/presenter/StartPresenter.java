@@ -117,6 +117,8 @@ public class StartPresenter {
         configureStage(stage, viewRoot);
         stage.show();
 
+        stage.setOnCloseRequest(event -> presenter.stopSimulation());
+
         presenter.runSimulation();
     }
 

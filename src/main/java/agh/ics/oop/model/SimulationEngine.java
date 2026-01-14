@@ -59,4 +59,10 @@ public class SimulationEngine {
             }
         }
     }
+
+    public void terminate() {
+        for (Thread thread : threads) {
+            thread.interrupt();
+        }
+    }
 }
