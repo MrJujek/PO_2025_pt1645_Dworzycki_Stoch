@@ -44,7 +44,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     private WorldMap<WorldElement, Vector2d> worldMap;
     private SimulationConfiguration configuration;
-
+    private FastAnimalsDLCConfiguration fastDLCConfiguration;
     private Simulation<WorldElement, Vector2d> simulation;
 
     private SimulationEngine engine;
@@ -52,6 +52,10 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
+    }
+
+    public void setFastDLCConfiguration(FastAnimalsDLCConfiguration simulationConfiguration) {
+        this.fastDLCConfiguration = simulationConfiguration;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
@@ -62,14 +66,20 @@ public class SimulationPresenter implements MapChangeListener {
         if (configuration == null) {
             return;
         }
-
-        List<WorldElement> animals = Stream.generate(() -> {
-            Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
-            Genotype genotype = new Genotype(configuration.genomeLength());
-
-            return new Animal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost());
-        }).limit(configuration.animalCount()).collect(Collectors.toList());
-
+        List<WorldElement> animals;
+        if (fastDLCConfiguration == null) {
+            animals = Stream.generate(() -> {
+                Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
+                Genotype genotype = new Genotype(configuration.genomeLength());
+                return new Animal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost());
+            }).limit(configuration.animalCount()).collect(Collectors.toList());
+        } else {
+            animals = Stream.generate(() -> {
+                Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
+                Genotype genotype = new Genotype(configuration.genomeLength());
+                return new FastAnimal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost(), fastDLCConfiguration.energyThreshold(), fastDLCConfiguration.AdditionalMoveChance(), fastDLCConfiguration.maximumAdditionalMoves());
+            }).limit(configuration.animalCount()).collect(Collectors.toList());
+        }
         simulation = new Simulation<>(worldMap, animals, configuration);
 
         engine = new SimulationEngine(List.of(simulation));
