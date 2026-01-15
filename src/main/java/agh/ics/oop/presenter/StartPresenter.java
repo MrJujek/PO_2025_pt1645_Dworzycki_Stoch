@@ -51,6 +51,9 @@ public class StartPresenter {
     private TextField maximumAdditionalMoves;
     @FXML
     private CheckBox FastAnimalsDLC;
+    @FXML
+    private CheckBox GraphicsDLC;
+
     private ArrayList<DLCConfiguration> DLCConfigurations = new ArrayList<>();
 
     @FXML
@@ -65,6 +68,12 @@ public class StartPresenter {
                 DLCConfigurations.add(FastConfig);
 
             }
+
+            if (GraphicsDLC.isSelected()) {
+                GraphicsDLCConfiguration graphicsConfig = new GraphicsDLCConfiguration();
+                DLCConfigurations.add(graphicsConfig);
+            }
+
             SimulationConfiguration configuration = new SimulationConfiguration(
                     Integer.parseInt(mapWidth.getText()),
                     Integer.parseInt(mapHeight.getText()),
@@ -83,12 +92,9 @@ public class StartPresenter {
                     (double) Integer.parseInt(jungleSpawnProbability.getText()) / 100
             );
 
-            AbstractWorldMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
-
-            IO.println("Simulation started");
+            ClassicMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
 
             startSimulationWindow(map, configuration, DLCConfigurations);
-
 
         } catch (IllegalArgumentException e) {
             System.err.println("Error parsing configuration: " + e.getMessage());
@@ -110,6 +116,8 @@ public class StartPresenter {
         for (DLCConfiguration DLCConfiguration : DLCConfigurations) {
             switch (DLCConfiguration) {
                 case FastAnimalsDLCConfiguration fastDLCConfig -> presenter.setFastDLCConfiguration(fastDLCConfig);
+                case GraphicsDLCConfiguration graphicsDLCConfig ->
+                        presenter.setGraphicsDLCConfiguration(graphicsDLCConfig);
             }
         }
 
@@ -118,6 +126,8 @@ public class StartPresenter {
         Stage stage = new Stage();
         configureStage(stage, viewRoot);
         stage.show();
+
+        stage.setOnCloseRequest(event -> presenter.stopSimulation());
 
         presenter.runSimulation();
     }

@@ -44,6 +44,8 @@ public class Simulation<T, P> implements Runnable {
             return;
         }
 
+        IO.println("Simulation started");
+
         for (int day = 1; day <= configuration.simulationSpan(); day++) {
             synchronized (lock) {
                 while (paused) {
@@ -74,6 +76,8 @@ public class Simulation<T, P> implements Runnable {
                 break;
             }
         }
+
+        IO.println("Simulation ended");
     }
 
     public void deleteDeadAnimals() {
