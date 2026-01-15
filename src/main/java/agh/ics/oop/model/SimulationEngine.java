@@ -1,6 +1,6 @@
 package agh.ics.oop.model;
 
-import agh.ics.oop.Simulation;
+import agh.ics.oop.simulation.Simulation;
 
 import java.util.ArrayList;
 import java.util.List;
