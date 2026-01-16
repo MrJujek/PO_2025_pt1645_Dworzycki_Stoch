@@ -1,8 +1,18 @@
 package agh.ics.oop.presenter;
 
+import agh.ics.oop.model.MapChangeListener;
+import agh.ics.oop.model.MapDirection;
+import agh.ics.oop.model.SimulationEngine;
+import agh.ics.oop.model.Vector2d;
+import agh.ics.oop.model.config.FastAnimalsDLCConfiguration;
+import agh.ics.oop.model.config.GraphicsDLCConfiguration;
+import agh.ics.oop.model.config.SimulationConfiguration;
+import agh.ics.oop.model.elements.*;
+import agh.ics.oop.model.map.ClassicMap;
+import agh.ics.oop.model.map.WorldMap;
 import agh.ics.oop.simulation.Simulation;
-import agh.ics.oop.model.*;
 import javafx.application.Platform;
+import agh.ics.oop.model.*;
 import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;

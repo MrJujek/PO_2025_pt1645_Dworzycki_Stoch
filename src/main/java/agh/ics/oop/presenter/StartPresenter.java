@@ -1,6 +1,11 @@
 package agh.ics.oop.presenter;
 
-import agh.ics.oop.model.*;
+import agh.ics.oop.model.config.DLCConfiguration;
+import agh.ics.oop.model.config.FastAnimalsDLCConfiguration;
+import agh.ics.oop.model.config.GraphicsDLCConfiguration;
+import agh.ics.oop.model.config.SimulationConfiguration;
+import agh.ics.oop.model.map.AbstractWorldMap;
+import agh.ics.oop.model.map.ClassicMap;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;

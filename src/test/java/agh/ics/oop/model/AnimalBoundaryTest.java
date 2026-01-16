@@ -1,10 +1,14 @@
 package agh.ics.oop.model;
 
+
+
+import agh.ics.oop.model.elements.*;
+import agh.ics.oop.model.map.ClassicMap;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AnimalBoundaryTest {
 

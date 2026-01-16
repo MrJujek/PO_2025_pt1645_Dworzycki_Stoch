@@ -1,5 +1,6 @@
-package agh.ics.oop.model;
-
+package agh.ics.oop.model.elements;
+import agh.ics.oop.model.*;
+import agh.ics.oop.model.map.*;
 
 public class Animal implements WorldElement {
     protected MapDirection direction;

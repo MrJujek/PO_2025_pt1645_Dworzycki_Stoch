@@ -1,5 +1,10 @@
-package agh.ics.oop.model;
+package agh.ics.oop.model.map;
 
+
+import agh.ics.oop.model.*;
+import agh.ics.oop.model.elements.Animal;
+import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.elements.Genotype;
 import agh.ics.oop.model.util.MapVisualizer;
 
 import java.util.*;

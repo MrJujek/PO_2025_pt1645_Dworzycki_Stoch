@@ -1,6 +1,13 @@
 package agh.ics.oop.simulation;
 
 import agh.ics.oop.model.*;
+import agh.ics.oop.model.config.SimulationConfiguration;
+import agh.ics.oop.model.elements.Animal;
+import agh.ics.oop.model.elements.Genotype;
+import agh.ics.oop.model.elements.Grass;
+import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.map.AbstractWorldMap;
+import agh.ics.oop.model.map.WorldMap;
 
 import java.util.ArrayList;
 import java.util.List;

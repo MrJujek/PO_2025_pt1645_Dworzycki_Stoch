@@ -1,5 +1,8 @@
 package agh.ics.oop.model;
 
+
+import agh.ics.oop.model.elements.*;
+import agh.ics.oop.model.map.WorldMap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

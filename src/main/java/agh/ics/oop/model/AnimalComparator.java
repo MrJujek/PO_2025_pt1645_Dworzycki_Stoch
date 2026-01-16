@@ -1,5 +1,7 @@
 package agh.ics.oop.model;
 
+import agh.ics.oop.model.elements.Animal;
+
 import java.util.Comparator;
 
 public class AnimalComparator implements Comparator<Animal> {
