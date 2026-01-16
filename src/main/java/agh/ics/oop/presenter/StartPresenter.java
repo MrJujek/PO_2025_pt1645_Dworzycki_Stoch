@@ -1,9 +1,6 @@
 package agh.ics.oop.presenter;
 
-import agh.ics.oop.model.config.DLCConfiguration;
-import agh.ics.oop.model.config.FastAnimalsDLCConfiguration;
-import agh.ics.oop.model.config.GraphicsDLCConfiguration;
-import agh.ics.oop.model.config.SimulationConfiguration;
+import agh.ics.oop.model.config.*;
 import agh.ics.oop.model.map.AbstractWorldMap;
 import agh.ics.oop.model.map.ClassicMap;
 import javafx.fxml.FXML;
@@ -58,6 +55,8 @@ public class StartPresenter {
     private CheckBox FastAnimalsDLC;
     @FXML
     private CheckBox GraphicsDLC;
+    @FXML
+    private CheckBox EnergyBarDLC;
 
     private ArrayList<DLCConfiguration> DLCConfigurations = new ArrayList<>();
 
@@ -71,7 +70,9 @@ public class StartPresenter {
                         Integer.parseInt(AdditionalMoveChance.getText()) / 100,
                         Integer.parseInt(maximumAdditionalMoves.getText()));
                 DLCConfigurations.add(FastConfig);
-
+            }
+            if (EnergyBarDLC.isSelected()) {
+                DLCConfigurations.add(new AnimalEnergyBarDLCConfiguration());
             }
 
             if (GraphicsDLC.isSelected()) {
@@ -123,6 +124,8 @@ public class StartPresenter {
                 case FastAnimalsDLCConfiguration fastDLCConfig -> presenter.setFastDLCConfiguration(fastDLCConfig);
                 case GraphicsDLCConfiguration graphicsDLCConfig ->
                         presenter.setGraphicsDLCConfiguration(graphicsDLCConfig);
+                case AnimalEnergyBarDLCConfiguration animalEnergyBarConfiguration ->
+                        presenter.setAnimalEnergyBarDLCConfiguration(animalEnergyBarConfiguration);
             }
         }
 
