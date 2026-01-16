@@ -5,7 +5,9 @@ import agh.ics.oop.model.elements.Animal;
 import agh.ics.oop.model.elements.Genotype;
 import agh.ics.oop.model.elements.Grass;
 import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.enums.MapDirection;
 import agh.ics.oop.model.map.ClassicMap;
+import agh.ics.oop.model.util.Vector2d;
 import agh.ics.oop.simulation.Simulation;
 import org.junit.jupiter.api.Test;
 

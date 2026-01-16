@@ -5,6 +5,7 @@ import agh.ics.oop.model.elements.Animal;
 import agh.ics.oop.model.elements.WorldElement;
 import agh.ics.oop.model.map.AbstractWorldMap;
 import agh.ics.oop.model.map.ClassicMap;
+import agh.ics.oop.model.simulation.SimulationEngine;
 import agh.ics.oop.simulation.Simulation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

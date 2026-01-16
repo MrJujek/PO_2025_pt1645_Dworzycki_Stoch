@@ -1,9 +1,10 @@
 package agh.ics.oop.model;
 
-
-
-import agh.ics.oop.model.elements.*;
+import agh.ics.oop.model.elements.Animal;
+import agh.ics.oop.model.elements.Genotype;
+import agh.ics.oop.model.enums.MapDirection;
 import agh.ics.oop.model.map.ClassicMap;
+import agh.ics.oop.model.util.Vector2d;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
