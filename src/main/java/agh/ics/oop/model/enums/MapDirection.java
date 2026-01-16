@@ -1,4 +1,6 @@
-package agh.ics.oop.model;
+package agh.ics.oop.model.enums;
+
+import agh.ics.oop.model.util.Vector2d;
 
 public enum MapDirection {
     NORTH("North", new Vector2d(0, 1)),

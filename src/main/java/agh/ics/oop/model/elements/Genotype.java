@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-
 public class Genotype {
     private final List<Integer> genotype;
     private int activeGene = 0;

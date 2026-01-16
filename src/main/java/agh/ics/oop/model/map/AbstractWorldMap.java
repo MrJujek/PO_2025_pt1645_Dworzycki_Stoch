@@ -1,11 +1,14 @@
 package agh.ics.oop.model.map;
 
-
-import agh.ics.oop.model.*;
 import agh.ics.oop.model.elements.Animal;
-import agh.ics.oop.model.elements.WorldElement;
 import agh.ics.oop.model.elements.Genotype;
+import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.enums.MapDirection;
+import agh.ics.oop.model.exception.IncorrectPositionException;
+import agh.ics.oop.model.simulation.MapChangeListener;
+import agh.ics.oop.model.util.AnimalComparator;
 import agh.ics.oop.model.util.MapVisualizer;
+import agh.ics.oop.model.util.Vector2d;
 
 import java.util.*;
 import java.util.stream.Collectors;

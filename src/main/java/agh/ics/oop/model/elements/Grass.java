@@ -1,7 +1,6 @@
 package agh.ics.oop.model.elements;
 
-import agh.ics.oop.model.Vector2d;
-
+import agh.ics.oop.model.util.Vector2d;
 
 public class Grass implements WorldElement {
     private final Vector2d position;
