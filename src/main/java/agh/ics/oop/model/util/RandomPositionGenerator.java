@@ -1,15 +1,14 @@
 package agh.ics.oop.model.util;
 
-import agh.ics.oop.model.Vector2d;
 import java.util.*;
 
 public class RandomPositionGenerator implements Iterable<Vector2d>, Iterator<Vector2d> {
     private final int maxWidth;
     private final int grassCount;
-    private int totalSize;
-    private int generatedCount = 0;
     private final Map<Integer, Integer> occupiedPositions = new HashMap<>();
     private final Random random = new Random();
+    private int totalSize;
+    private int generatedCount = 0;
 
     public RandomPositionGenerator(int maxWidth, int maxHeight, int grassCount, List<Vector2d> initialOccupiedPositions) {
         this.maxWidth = maxWidth;

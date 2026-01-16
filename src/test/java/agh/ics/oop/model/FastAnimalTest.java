@@ -1,88 +1,17 @@
 package agh.ics.oop.model;
 
+
+import agh.ics.oop.model.elements.*;
+import agh.ics.oop.model.exception.IncorrectPositionException;
+import agh.ics.oop.model.map.Boundary;
+import agh.ics.oop.model.map.WorldMap;
+import agh.ics.oop.model.util.Vector2d;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
 class FastAnimalTest {
-
-    private static class MockMap implements WorldMap<WorldElement, Vector2d> {
-        private final Boundary bounds;
-        private final Map<Vector2d, List<WorldElement>> elements = new HashMap<>();
-        private final Set<WorldElement> removedElements = new HashSet<>();
-
-        public MockMap(Boundary bounds) {
-            this.bounds = bounds;
-        }
-
-        @Override
-        public void place(WorldElement object) throws IncorrectPositionException {
-            elements.computeIfAbsent(object.getPosition(), k -> new ArrayList<>()).add(object);
-        }
-
-        @Override
-        public void remove(WorldElement object) {
-            removedElements.add(object);
-            List<WorldElement> list = elements.get(object.getPosition());
-            if (list != null) {
-                list.remove(object);
-                if (list.isEmpty()) {
-                    elements.remove(object.getPosition());
-                }
-            }
-        }
-
-        @Override
-        public void move(WorldElement object) {
-        }
-
-        @Override
-        public boolean isOccupied(Vector2d position) {
-            List<WorldElement> list = elements.get(position);
-            if (list == null || list.isEmpty()) return false;
-            return list.stream().anyMatch(e -> !(e instanceof Grass));
-        }
-
-        @Override
-        public WorldElement objectAt(Vector2d position) {
-            List<WorldElement> list = elements.get(position);
-            return (list != null && !list.isEmpty()) ? list.get(0) : null;
-        }
-
-        @Override
-        public List<WorldElement> getElementsAt(Vector2d position) {
-            return elements.getOrDefault(position, new ArrayList<>());
-        }
-
-        @Override
-        public Collection<WorldElement> getElements() {
-            return null; // Not used in tests
-        }
-
-        @Override
-        public UUID getID() {
-            return UUID.randomUUID();
-        }
-
-        @Override
-        public Boundary getCurrentBounds() {
-            return bounds;
-        }
-
-        @Override
-        public void growPlants(int count) {
-        }
-
-        @Override
-        public boolean canMoveTo(Vector2d position) {
-            return position.follows(bounds.lowerLeft()) && position.precedes(bounds.upperRight());
-        }
-
-        public boolean wasRemoved(WorldElement element) {
-            return removedElements.contains(element);
-        }
-    }
 
     @Test
     void shouldInitializeCorrectly() {
@@ -224,5 +153,82 @@ class FastAnimalTest {
 
         Assertions.assertEquals(new Vector2d(2, 4), animal.getPosition());
         Assertions.assertEquals(energy - 2 * dailyEnergyCost, animal.getEnergy());
+    }
+
+    private static class MockMap implements WorldMap<WorldElement, Vector2d> {
+        private final Boundary bounds;
+        private final Map<Vector2d, List<WorldElement>> elements = new HashMap<>();
+        private final Set<WorldElement> removedElements = new HashSet<>();
+
+        public MockMap(Boundary bounds) {
+            this.bounds = bounds;
+        }
+
+        @Override
+        public void place(WorldElement object) throws IncorrectPositionException {
+            elements.computeIfAbsent(object.getPosition(), k -> new ArrayList<>()).add(object);
+        }
+
+        @Override
+        public void remove(WorldElement object) {
+            removedElements.add(object);
+            List<WorldElement> list = elements.get(object.getPosition());
+            if (list != null) {
+                list.remove(object);
+                if (list.isEmpty()) {
+                    elements.remove(object.getPosition());
+                }
+            }
+        }
+
+        @Override
+        public void move(WorldElement object) {
+        }
+
+        @Override
+        public boolean isOccupied(Vector2d position) {
+            List<WorldElement> list = elements.get(position);
+            if (list == null || list.isEmpty()) return false;
+            return list.stream().anyMatch(e -> !(e instanceof Grass));
+        }
+
+        @Override
+        public WorldElement objectAt(Vector2d position) {
+            List<WorldElement> list = elements.get(position);
+            return (list != null && !list.isEmpty()) ? list.get(0) : null;
+        }
+
+        @Override
+        public List<WorldElement> getElementsAt(Vector2d position) {
+            return elements.getOrDefault(position, new ArrayList<>());
+        }
+
+        @Override
+        public Collection<WorldElement> getElements() {
+            return null; // Not used in tests
+        }
+
+        @Override
+        public UUID getID() {
+            return UUID.randomUUID();
+        }
+
+        @Override
+        public Boundary getCurrentBounds() {
+            return bounds;
+        }
+
+        @Override
+        public void growPlants(int count) {
+        }
+
+        @Override
+        public boolean canMoveTo(Vector2d position) {
+            return position.follows(bounds.lowerLeft()) && position.precedes(bounds.upperRight());
+        }
+
+        public boolean wasRemoved(WorldElement element) {
+            return removedElements.contains(element);
+        }
     }
 }

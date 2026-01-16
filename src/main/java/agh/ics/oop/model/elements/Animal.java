@@ -1,11 +1,16 @@
-package agh.ics.oop.model;
+package agh.ics.oop.model.elements;
 
+import agh.ics.oop.model.enums.MapDirection;
+import agh.ics.oop.model.map.Boundary;
+import agh.ics.oop.model.map.WorldMap;
+import agh.ics.oop.model.util.MoveValidator;
+import agh.ics.oop.model.util.Vector2d;
 
 public class Animal implements WorldElement {
+    final protected Genotype genotype;
     protected MapDirection direction;
     protected Vector2d position;
     protected int energy = 10;
-    final protected Genotype genotype;
     protected int children = 0;
 
     protected int age = 0;

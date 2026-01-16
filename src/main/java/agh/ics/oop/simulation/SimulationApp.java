@@ -5,6 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
 import java.io.IOException;
 
 public class SimulationApp extends Application {
@@ -18,6 +19,11 @@ public class SimulationApp extends Application {
         configureStage(primaryStage, viewRoot);
 
         primaryStage.show();
+
+        javafx.application.Platform.runLater(() -> {
+            primaryStage.setMinWidth(primaryStage.getWidth());
+            primaryStage.setMinHeight(primaryStage.getHeight());
+        });
     }
 
     /**
@@ -31,7 +37,5 @@ public class SimulationApp extends Application {
 
         primaryStage.setScene(scene);
         primaryStage.setTitle("Simulation Configurator");
-        primaryStage.minHeightProperty().bind(viewRoot.minHeightProperty());
-        primaryStage.minWidthProperty().bind(viewRoot.minWidthProperty());
     }
 }

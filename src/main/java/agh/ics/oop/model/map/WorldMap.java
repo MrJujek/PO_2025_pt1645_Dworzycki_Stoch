@@ -1,4 +1,7 @@
-package agh.ics.oop.model;
+package agh.ics.oop.model.map;
+
+import agh.ics.oop.model.exception.IncorrectPositionException;
+import agh.ics.oop.model.util.MoveValidator;
 
 import java.util.Collection;
 import java.util.List;

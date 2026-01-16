@@ -1,4 +1,9 @@
-package agh.ics.oop.model;
+package agh.ics.oop.model.elements;
+
+import agh.ics.oop.model.map.Boundary;
+import agh.ics.oop.model.map.WorldMap;
+import agh.ics.oop.model.util.MoveValidator;
+import agh.ics.oop.model.util.Vector2d;
 
 import java.util.List;
 

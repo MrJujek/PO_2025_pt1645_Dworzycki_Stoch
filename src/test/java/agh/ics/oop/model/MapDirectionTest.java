@@ -1,5 +1,6 @@
 package agh.ics.oop.model;
 
+import agh.ics.oop.model.enums.MapDirection;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -68,6 +69,7 @@ class MapDirectionTest {
         //then
         Assertions.assertEquals(expected, next);
     }
+
     @Test
     void nextAfterSouthwest() {
         //give

@@ -8,126 +8,137 @@
       fx:controller="agh.ics.oop.presenter.StartPresenter"
       spacing="0"
       alignment="CENTER"
-      minHeight="650.0" minWidth="500.0"
+      fillWidth="false"
       styleClass="root">
 
     <stylesheets>
         <URL value="@styles/style.css"/>
     </stylesheets>
 
-    <VBox spacing="15" alignment="TOP_CENTER" maxWidth="450" styleClass="main-container">
+    <VBox spacing="15" alignment="TOP_CENTER" styleClass="main-container">
 
         <Label text="Konfiguracja Symulacji" styleClass="header-label"/>
 
         <Separator prefWidth="200.0"/>
 
-        <VBox spacing="5">
-            <Label text="Wymiary Mapy" styleClass="section-header"/>
-            <HBox spacing="15" alignment="CENTER_LEFT">
-                <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                    <Label text="Szerokość:" style="-fx-font-size: 11px;"/>
-                    <TextField fx:id="mapWidth" text="20"/>
+        <HBox spacing="20" alignment="TOP_CENTER">
+
+            <VBox spacing="5" maxWidth="450">
+                <VBox spacing="5">
+                    <Label text="Wymiary Mapy" styleClass="section-header"/>
+                    <HBox spacing="15" alignment="CENTER_LEFT">
+                        <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label text="Szerokość:" style="-fx-font-size: 11px;"/>
+                            <TextField fx:id="mapWidth" text="20"/>
+                        </VBox>
+                        <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label text="Wysokość:" style="-fx-font-size: 11px;"/>
+                            <TextField fx:id="mapHeight" text="20"/>
+                        </VBox>
+                    </HBox>
                 </VBox>
-                <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                    <Label text="Wysokość:" style="-fx-font-size: 11px;"/>
-                    <TextField fx:id="mapHeight" text="20"/>
+
+                <VBox spacing="5">
+                    <Label text="Populacja Startowa" styleClass="section-header"/>
+                    <HBox spacing="15" alignment="CENTER_LEFT">
+                        <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label text="Zwierzęta:" style="-fx-font-size: 11px;"/>
+                            <TextField fx:id="animalCount" text="15"/>
+                        </VBox>
+                        <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label text="Rośliny:" style="-fx-font-size: 11px;"/>
+                            <TextField fx:id="plantCount" text="100"/>
+                        </VBox>
+                    </HBox>
                 </VBox>
-            </HBox>
-        </VBox>
 
-        <VBox spacing="5">
-            <Label text="Populacja Startowa" styleClass="section-header"/>
-            <HBox spacing="15" alignment="CENTER_LEFT">
-                <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                    <Label text="Zwierzęta:" style="-fx-font-size: 11px;"/>
-                    <TextField fx:id="animalCount" text="15"/>
+                <Separator prefWidth="200.0" style="-fx-padding: 10 0 10 0;"/>
+
+                <VBox spacing="5">
+                    <Label text="Parametry Środowiska" styleClass="section-header"/>
+                    <GridPane vgap="10" hgap="10" alignment="CENTER_LEFT">
+                        <columnConstraints>
+                            <ColumnConstraints halignment="RIGHT" hgrow="NEVER" minWidth="130"/>
+                            <ColumnConstraints halignment="LEFT" hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <Label text="Energia startowa:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="initialEnergy" text="100" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Koszt ruchu:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <TextField fx:id="dailyEnergyCost" text="1" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Wzrost roślin (ilość):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <TextField fx:id="dailyPlantGrowth" text="10" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Długość genomu:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <TextField fx:id="genomeLength" text="8" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                        <Label text="Energia z jedzenia:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                        <TextField fx:id="eatenEnergy" text="1" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                        <Label text="Liczba dni symulacji:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                        <TextField fx:id="simulationSpan" text="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                        <Label text="Min. energia (rozmnażanie):" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                        <TextField fx:id="minBreedingEnergy" text="10" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                        <Label text="Koszt rozmnażania:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                        <TextField fx:id="breedingCost" text="5" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                        <Label text="Min. mutacje:" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                        <TextField fx:id="minMutations" text="0" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+                        <Label text="Max. mutacje:" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                        <TextField fx:id="maxMutations" text="5" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+
+                        <Label text="Procent trawy w dżungli:" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+                        <HBox GridPane.rowIndex="10" GridPane.columnIndex="1" spacing="5" alignment="CENTER_LEFT">
+                            <TextField fx:id="jungleSpawnProbability" text="80" prefWidth="60"/>
+                            <Label text="\%" styleClass="unit-label"/>
+                        </HBox>
+                    </GridPane>
                 </VBox>
-                <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                    <Label text="Rośliny:" style="-fx-font-size: 11px;"/>
-                    <TextField fx:id="plantCount" text="100"/>
+            </VBox>
+
+            <Separator orientation="VERTICAL"/>
+
+            <VBox spacing="10" styleClass="dlc-section" maxWidth="400">
+                <Label text="Rozszerzenia (DLC)" styleClass="section-header"/>
+
+                <VBox spacing="10">
+                    <CheckBox fx:id="GraphicsDLC" text="DLC: Grafika" styleClass="dlc-check-box"/>
+
+                    <CheckBox fx:id="FastAnimalsDLC" text="Wariant: Szybkie Zwierzaki (DLC)"
+                              styleClass="dlc-check-box"/>
+
+                    <GridPane vgap="8" hgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints halignment="RIGHT" minWidth="150" hgrow="NEVER"/>
+                            <ColumnConstraints halignment="LEFT" hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <Label text="Wymagana energia:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="energyThreshold" text="50" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Szansa na dodatkowy ruch:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <HBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1" alignment="CENTER_LEFT">
+                            <TextField fx:id="AdditionalMoveChance" text="50" prefWidth="60"/>
+                            <Label text="\%" styleClass="unit-label"/>
+                        </HBox>
+
+                        <Label text="Max. dodatkowych ruchów:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <TextField fx:id="maximumAdditionalMoves" text="5" GridPane.rowIndex="2"
+                                   GridPane.columnIndex="1"/>
+                    </GridPane>
                 </VBox>
-            </HBox>
-        </VBox>
-
-        <Separator prefWidth="200.0"/>
-
-        <VBox spacing="5">
-            <Label text="Parametry Środowiska" styleClass="section-header"/>
-            <GridPane vgap="10" hgap="10" alignment="CENTER_LEFT">
-                <columnConstraints>
-                    <ColumnConstraints halignment="RIGHT" hgrow="NEVER" minWidth="130"/>
-                    <ColumnConstraints halignment="LEFT" hgrow="ALWAYS"/>
-                </columnConstraints>
-
-                <Label text="Energia startowa:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                <TextField fx:id="initialEnergy" text="100" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-                <Label text="Koszt ruchu:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                <TextField fx:id="dailyEnergyCost" text="1" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-
-                <Label text="Wzrost roślin (ilość):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                <TextField fx:id="dailyPlantGrowth" text="10" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-
-                <Label text="Długość genomu:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                <TextField fx:id="genomeLength" text="8" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-
-                <Label text="Energia z jedzenia:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                <TextField fx:id="eatenEnergy" text="1" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-
-                <Label text="Liczba dni symulacji:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-                <TextField fx:id="simulationSpan" text="500" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
-
-                <Label text="Min. energia (rozmnażanie):" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-                <TextField fx:id="minBreedingEnergy" text="10" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-
-                <Label text="Koszt rozmnażania:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-                <TextField fx:id="breedingCost" text="5" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
-
-                <Label text="Min. mutacje:" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
-                <TextField fx:id="minMutations" text="0" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
-
-                <Label text="Max. mutacje:" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
-                <TextField fx:id="maxMutations" text="5" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
-
-                <Label text="Procent trawy w dżungli:" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
-                <HBox GridPane.rowIndex="10" GridPane.columnIndex="1" spacing="5" alignment="CENTER_LEFT">
-                    <TextField fx:id="jungleSpawnProbability" text="80" prefWidth="60"/>
-                    <Label text="\%" styleClass="unit-label"/>
-                </HBox>
-            </GridPane>
-        </VBox>
-
-        <Separator prefWidth="200.0"/>
-
-        <VBox spacing="10" styleClass="dlc-section">
-            <CheckBox fx:id="GraphicsDLC" text="DLC: Grafika" styleClass="dlc-check-box"/>
-
-            <CheckBox fx:id="FastAnimalsDLC" text="Wariant: Szybkie Zwierzaki (DLC)" styleClass="dlc-check-box"/>
-
-            <GridPane vgap="8" hgap="10">
-                <columnConstraints>
-                    <ColumnConstraints halignment="RIGHT" minWidth="150" hgrow="NEVER"/>
-                    <ColumnConstraints halignment="LEFT" hgrow="ALWAYS"/>
-                </columnConstraints>
-
-                <Label text="Wymagana energia:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                <TextField fx:id="energyThreshold" text="50" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-                <Label text="Szansa na dodatkowy ruch:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                <HBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1" alignment="CENTER_LEFT">
-                    <TextField fx:id="AdditionalMoveChance" text="50" prefWidth="60"/>
-                    <Label text="\%" styleClass="unit-label"/>
-                </HBox>
-
-                <Label text="Max. dodatkowych ruchów:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                <TextField fx:id="maximumAdditionalMoves" text="5" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-            </GridPane>
-        </VBox>
+            </VBox>
+        </HBox>
 
         <Separator prefWidth="200.0"/>
 
         <Button text="Rozpocznij Symulację" onAction="#onSimulationStartClicked" styleClass="action-button"
-                maxWidth="Infinity"/>
+                maxWidth="300"/>
 
     </VBox>
 </VBox>

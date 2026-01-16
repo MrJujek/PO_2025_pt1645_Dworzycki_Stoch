@@ -1,6 +1,9 @@
-package agh.ics.oop.model;
+package agh.ics.oop.model.map;
 
+import agh.ics.oop.model.elements.Grass;
+import agh.ics.oop.model.elements.WorldElement;
 import agh.ics.oop.model.util.RandomPositionGenerator;
+import agh.ics.oop.model.util.Vector2d;
 
 import java.util.*;
 

@@ -1,9 +1,8 @@
-package agh.ics.oop.model;
+package agh.ics.oop.model.elements;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-
 
 public class Genotype {
     private final List<Integer> genotype;

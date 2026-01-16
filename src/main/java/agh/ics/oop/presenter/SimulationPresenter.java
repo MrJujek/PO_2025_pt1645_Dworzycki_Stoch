@@ -1,7 +1,17 @@
 package agh.ics.oop.presenter;
 
+import agh.ics.oop.model.config.FastAnimalsDLCConfiguration;
+import agh.ics.oop.model.config.GraphicsDLCConfiguration;
+import agh.ics.oop.model.config.SimulationConfiguration;
+import agh.ics.oop.model.elements.*;
+import agh.ics.oop.model.enums.MapDirection;
+import agh.ics.oop.model.map.Boundary;
+import agh.ics.oop.model.map.ClassicMap;
+import agh.ics.oop.model.map.WorldMap;
+import agh.ics.oop.model.simulation.MapChangeListener;
+import agh.ics.oop.model.simulation.SimulationEngine;
+import agh.ics.oop.model.util.Vector2d;
 import agh.ics.oop.simulation.Simulation;
-import agh.ics.oop.model.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.VPos;
