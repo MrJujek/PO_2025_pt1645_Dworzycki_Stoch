@@ -111,7 +111,7 @@
                     <CheckBox fx:id="EnergyBarDLC" text="DLC: Paski energi " styleClass="dlc-check-box"/>
                     <CheckBox fx:id="CSVExportDLC" text="DLC: Eksport statystyk (CSV)"
                               styleClass="dlc-check-box"/>
-                    
+                    <CheckBox fx:id="ChartsDLC" text="DLC: Wykresy (LineChart)" styleClass="dlc-check-box"/>
                     <CheckBox fx:id="FastAnimalsDLC" text="Wariant: Szybkie Zwierzaki (DLC)"
                               styleClass="dlc-check-box"/>
 
