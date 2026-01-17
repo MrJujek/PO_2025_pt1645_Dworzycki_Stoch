@@ -1,9 +1,6 @@
 package agh.ics.oop.presenter;
 
-import agh.ics.oop.model.config.AnimalEnergyBarDLCConfiguration;
-import agh.ics.oop.model.config.FastAnimalsDLCConfiguration;
-import agh.ics.oop.model.config.GraphicsDLCConfiguration;
-import agh.ics.oop.model.config.SimulationConfiguration;
+import agh.ics.oop.model.config.*;
 import agh.ics.oop.model.elements.*;
 import agh.ics.oop.model.enums.MapDirection;
 import agh.ics.oop.model.map.Boundary;
@@ -64,6 +61,7 @@ public class SimulationPresenter implements MapChangeListener {
     private FastAnimalsDLCConfiguration fastDLCConfiguration;
     private GraphicsDLCConfiguration graphicsDLCConfiguration;
     private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
+    private CSVExportDLCConfiguration CSVExportDCLConfiguration;
 
     private Simulation<WorldElement, Vector2d> simulation;
 
@@ -84,6 +82,10 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void setAnimalEnergyBarDLCConfiguration(AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration) {
         this.animalEnergyBarDLCConfiguration = animalEnergyBarDLCConfiguration;
+    }
+
+    public void setCSVExportDCLConfiguration(CSVExportDLCConfiguration CSVExportDCLConfiguration) {
+        this.CSVExportDCLConfiguration = CSVExportDCLConfiguration;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {

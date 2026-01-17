@@ -126,6 +126,8 @@ public class StartPresenter {
                         presenter.setGraphicsDLCConfiguration(graphicsDLCConfig);
                 case AnimalEnergyBarDLCConfiguration animalEnergyBarConfiguration ->
                         presenter.setAnimalEnergyBarDLCConfiguration(animalEnergyBarConfiguration);
+                case CSVExportDLCConfiguration CSVExportDLCConfig ->
+                        presenter.setCSVExportDCLConfiguration(CSVExportDLCConfig);
             }
         }
 
