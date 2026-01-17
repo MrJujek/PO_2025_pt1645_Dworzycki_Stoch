@@ -24,6 +24,7 @@ public class Simulation<T, P> implements Runnable {
     private volatile boolean paused = false;
     private int deadAnimalCount = 0;
     private int totalDeadAnimalAge = 0;
+    private StatisticsSaver statisticsSaver;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, SimulationConfiguration configuration) {
         this.map = map;
@@ -75,6 +76,10 @@ public class Simulation<T, P> implements Runnable {
                 breedAnimals();
 
                 growPlants();
+
+                if (statisticsSaver != null) {
+                    saveStatistics(day);
+                }
             }
 
             try {
@@ -194,5 +199,15 @@ public class Simulation<T, P> implements Runnable {
         int aliveAnimalCount = (int) map.getElements().stream().filter(o -> o instanceof Animal).count();
 
         return (double) (totalAliveAnimalAge + totalDeadAnimalAge) / (deadAnimalCount + aliveAnimalCount);
+    }
+
+    public void enableStatisticsSaver() {
+        this.statisticsSaver = new StatisticsSaver(map.getID());
+    }
+
+    private void saveStatistics(int day) {
+        Genotype popular = getMostPopularGenotype();
+
+        statisticsSaver.saveRecord(day, getAnimalCount(), getPlantCount(), getFreeFieldCount(), getAverageEnergy(), getAverageLifespan(), popular != null ? popular.toString() : "");
     }
 }

@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class StartPresenter {
+    private final ArrayList<DLCConfiguration> DLCConfigurations = new ArrayList<>();
     @FXML
     private TextField mapWidth;
     @FXML
@@ -57,8 +58,8 @@ public class StartPresenter {
     private CheckBox GraphicsDLC;
     @FXML
     private CheckBox EnergyBarDLC;
-
-    private ArrayList<DLCConfiguration> DLCConfigurations = new ArrayList<>();
+    @FXML
+    private CheckBox CSVExportDLC;
 
     @FXML
     private void onSimulationStartClicked() {
@@ -71,6 +72,7 @@ public class StartPresenter {
                         Integer.parseInt(maximumAdditionalMoves.getText()));
                 DLCConfigurations.add(FastConfig);
             }
+
             if (EnergyBarDLC.isSelected()) {
                 DLCConfigurations.add(new AnimalEnergyBarDLCConfiguration());
             }
@@ -78,6 +80,10 @@ public class StartPresenter {
             if (GraphicsDLC.isSelected()) {
                 GraphicsDLCConfiguration graphicsConfig = new GraphicsDLCConfiguration();
                 DLCConfigurations.add(graphicsConfig);
+            }
+
+            if (CSVExportDLC.isSelected()) {
+                DLCConfigurations.add(new CSVExportDLCConfiguration());
             }
 
             SimulationConfiguration configuration = new SimulationConfiguration(
@@ -126,6 +132,8 @@ public class StartPresenter {
                         presenter.setGraphicsDLCConfiguration(graphicsDLCConfig);
                 case AnimalEnergyBarDLCConfiguration animalEnergyBarConfiguration ->
                         presenter.setAnimalEnergyBarDLCConfiguration(animalEnergyBarConfiguration);
+                case CSVExportDLCConfiguration CSVExportDLCConfig ->
+                        presenter.setCSVExportDCLConfig(CSVExportDLCConfig);
             }
         }
 

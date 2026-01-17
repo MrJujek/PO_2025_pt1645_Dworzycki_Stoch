@@ -109,7 +109,9 @@
                 <VBox spacing="10">
                     <CheckBox fx:id="GraphicsDLC" text="DLC: Grafika" styleClass="dlc-check-box"/>
                     <CheckBox fx:id="EnergyBarDLC" text="DLC: Paski energi " styleClass="dlc-check-box"/>
-
+                    <CheckBox fx:id="CSVExportDLC" text="DLC: Eksport statystyk (CSV)"
+                              styleClass="dlc-check-box"/>
+                    
                     <CheckBox fx:id="FastAnimalsDLC" text="Wariant: Szybkie Zwierzaki (DLC)"
                               styleClass="dlc-check-box"/>
 

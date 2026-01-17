@@ -127,3 +127,5 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+stats/
