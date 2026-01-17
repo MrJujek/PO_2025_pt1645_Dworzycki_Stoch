@@ -18,7 +18,7 @@ public class StatisticsSaver {
 
     public void saveRecord(int day, int animals, int plants, int freeFields, double avgEnergy, double avgLifespan, String genotype) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename, true))) {
-            String record = String.format("%d,%d,%d,%d,%.2f,%.2f,%s",
+            String record = String.format("%d;%d;%d;%d;%.2f;%.2f;%s",
                     day, animals, plants, freeFields, avgEnergy, avgLifespan, genotype);
             writer.write(record);
             writer.newLine();
