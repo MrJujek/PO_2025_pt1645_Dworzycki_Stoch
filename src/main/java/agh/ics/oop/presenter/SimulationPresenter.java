@@ -62,6 +62,7 @@ public class SimulationPresenter implements MapChangeListener {
     private GraphicsDLCConfiguration graphicsDLCConfiguration;
     private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
     private CSVExportDLCConfiguration CSVExportDCLConfig;
+    private ChartsDLCConfiguration ChartDCLConfiguration;
 
     private Simulation<WorldElement, Vector2d> simulation;
 
@@ -86,6 +87,10 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void setCSVExportDCLConfig(CSVExportDLCConfiguration CSVExportDCLConfig) {
         this.CSVExportDCLConfig = CSVExportDCLConfig;
+    }
+
+    public void setChartDCLConfiguration(ChartsDLCConfiguration ChartDCLConfig) {
+        this.ChartDCLConfiguration = ChartDCLConfig;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
