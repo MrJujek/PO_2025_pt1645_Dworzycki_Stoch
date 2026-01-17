@@ -8,6 +8,7 @@ import agh.ics.oop.model.map.ClassicMap;
 import agh.ics.oop.model.map.WorldMap;
 import agh.ics.oop.model.simulation.MapChangeListener;
 import agh.ics.oop.model.simulation.SimulationEngine;
+import agh.ics.oop.model.statistics.DailyStat;
 import agh.ics.oop.model.util.Vector2d;
 import agh.ics.oop.simulation.Simulation;
 import javafx.application.Platform;
@@ -15,17 +16,18 @@ import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -53,6 +55,14 @@ public class SimulationPresenter implements MapChangeListener {
     private Label avgEnergyLabel;
     @FXML
     private Label avgLifespanLabel;
+    @FXML
+    private VBox chartContainer;
+    @FXML
+    private ComboBox<String> metricComboBox;
+    @FXML
+    private LineChart<Number, Number> statsChart;
+
+    private XYChart.Series<Number, Number> currentSeries;
     private Image grassImage;
     private Image steppeImage;
     private Image plantImage;
@@ -62,10 +72,9 @@ public class SimulationPresenter implements MapChangeListener {
     private GraphicsDLCConfiguration graphicsDLCConfiguration;
     private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
     private CSVExportDLCConfiguration CSVExportDCLConfig;
-    private ChartsDLCConfiguration ChartDCLConfiguration;
-
+    private ChartsDLCConfiguration ChartsDCLConfiguration;
+    private List<DailyStat> statsHistory = new ArrayList<DailyStat>();
     private Simulation<WorldElement, Vector2d> simulation;
-
     private SimulationEngine engine;
     private boolean allPaused = false;
 
@@ -90,7 +99,7 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     public void setChartDCLConfiguration(ChartsDLCConfiguration ChartDCLConfig) {
-        this.ChartDCLConfiguration = ChartDCLConfig;
+        this.ChartsDCLConfiguration = ChartDCLConfig;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
@@ -150,6 +159,23 @@ public class SimulationPresenter implements MapChangeListener {
 
         engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
+
+        if (ChartsDCLConfiguration != null) {
+            initializeChart();
+        }
+    }
+
+    private void initializeChart() {
+        chartContainer.setManaged(true);
+        chartContainer.setVisible(true);
+
+        metricComboBox.getItems().addAll("Animals", "Plants", "Free Fields", "Avg Energy", "Avg Lifespan");
+        metricComboBox.getSelectionModel().select("Animals");
+        metricComboBox.setOnAction(event -> updateChartData());
+
+        currentSeries = new XYChart.Series<>();
+        currentSeries.setName("Animals");
+        statsChart.getData().add(currentSeries);
     }
 
     public void stopSimulation() {
@@ -195,8 +221,10 @@ public class SimulationPresenter implements MapChangeListener {
 
         drawBackground(gc, minX, minY, maxX, maxY);
         drawAxis(gc, minX, maxY, cols, rows);
-        if (!useImages) drawGridLines(gc, mapWidth, mapHeight, cols, rows);
         drawObjects(gc, minX, minY, maxY);
+        if (!useImages) {
+            drawGridLines(gc, mapWidth, mapHeight, cols, rows);
+        }
     }
 
     private void drawBackground(GraphicsContext gc, double minX, double minY, double maxX, double maxY) {
@@ -389,5 +417,55 @@ public class SimulationPresenter implements MapChangeListener {
         if (avgLifespanLabel != null)
             avgLifespanLabel.setText(String.format("%.2f", simulation.getAverageLifespan()));
 
+        if (ChartsDCLConfiguration != null) {
+            updateHistoryAndChart();
+        }
+    }
+
+    private void updateHistoryAndChart() {
+        var day = simulation.getCurrentDay();
+        int animals = simulation.getAnimalCount();
+        int plants = simulation.getPlantCount();
+        int freeFields = simulation.getFreeFieldCount();
+        double energy = simulation.getAverageEnergy();
+        double lifespan = simulation.getAverageLifespan();
+
+        DailyStat stat = new DailyStat(day, animals, plants, freeFields, energy, lifespan);
+        statsHistory.add(stat);
+
+        if (currentSeries != null) {
+            String metric = metricComboBox.getValue();
+            Number value = switch (metric) {
+                case "Animals" -> stat.animals();
+                case "Plants" -> stat.plants();
+                case "Free Fields" -> stat.freeFields();
+                case "Avg Energy" -> stat.avgEnergy();
+                case "Avg Lifespan" -> stat.avgLifespan();
+                default -> 0;
+            };
+            currentSeries.getData().add(new XYChart.Data<>(day, value));
+        }
+    }
+
+    private void updateChartData() {
+        if (currentSeries == null) {
+            return;
+        }
+
+        currentSeries.getData().clear();
+        String metric = metricComboBox.getValue();
+        currentSeries.setName(metric);
+
+        for (DailyStat stat : statsHistory) {
+            Number value = switch (metric) {
+                case "Animals" -> stat.animals();
+                case "Plants" -> stat.plants();
+                case "Free Fields" -> stat.freeFields();
+                case "Avg Energy" -> stat.avgEnergy();
+                case "Avg Lifespan" -> stat.avgLifespan();
+                default -> 0;
+            };
+            currentSeries.getData().add(new XYChart.Data<>(stat.day(), value));
+        }
     }
 }

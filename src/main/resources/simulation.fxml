@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             xmlns="http://javafx.com/javafx"
             minHeight="600.0" minWidth="850.0"
@@ -20,6 +21,21 @@
             <Canvas fx:id="mapCanvas" width="500" height="500"/>
         </VBox>
     </center>
+
+    <bottom>
+        <VBox fx:id="chartContainer" alignment="CENTER" spacing="5" managed="false" visible="false">
+            <ComboBox fx:id="metricComboBox" prefWidth="200" promptText="Wybierz metrykę"/>
+            <LineChart fx:id="statsChart" title="Statystyki Symulacji" animated="false"
+                       createSymbols="false" maxHeight="200">
+                <xAxis>
+                    <NumberAxis label="Dzień"/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis label="Wartość"/>
+                </yAxis>
+            </LineChart>
+        </VBox>
+    </bottom>
 
     <left>
         <VBox spacing="10" alignment="TOP_LEFT"
