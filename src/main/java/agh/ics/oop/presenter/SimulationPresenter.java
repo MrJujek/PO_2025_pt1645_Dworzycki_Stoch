@@ -37,6 +37,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     private static final double OFFSET = 40.0;
     private final Map<MapDirection, Image> borderImages = new HashMap<>();
+    private final List<DailyStat> statsHistory = new ArrayList<DailyStat>();
     @FXML
     private Label moveInfoLabel;
     @FXML
@@ -71,9 +72,9 @@ public class SimulationPresenter implements MapChangeListener {
     private FastAnimalsDLCConfiguration fastDLCConfiguration;
     private GraphicsDLCConfiguration graphicsDLCConfiguration;
     private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
-    private CSVExportDLCConfiguration CSVExportDCLConfig;
-    private ChartsDLCConfiguration ChartsDCLConfiguration;
-    private List<DailyStat> statsHistory = new ArrayList<DailyStat>();
+    private CSVExportDLCConfiguration CSVExportDLCConfig;
+    private ChartsDLCConfiguration ChartsDLCConfiguration;
+
     private Simulation<WorldElement, Vector2d> simulation;
     private SimulationEngine engine;
     private boolean allPaused = false;
@@ -94,12 +95,12 @@ public class SimulationPresenter implements MapChangeListener {
         this.animalEnergyBarDLCConfiguration = animalEnergyBarDLCConfiguration;
     }
 
-    public void setCSVExportDCLConfig(CSVExportDLCConfiguration CSVExportDCLConfig) {
-        this.CSVExportDCLConfig = CSVExportDCLConfig;
+    public void setCSVExportDLCConfig(CSVExportDLCConfiguration CSVExportDLCConfig) {
+        this.CSVExportDLCConfig = CSVExportDLCConfig;
     }
 
-    public void setChartDCLConfiguration(ChartsDLCConfiguration ChartDCLConfig) {
-        this.ChartsDCLConfiguration = ChartDCLConfig;
+    public void setChartDLCConfiguration(ChartsDLCConfiguration ChartDLCConfig) {
+        this.ChartsDLCConfiguration = ChartDLCConfig;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
@@ -153,14 +154,14 @@ public class SimulationPresenter implements MapChangeListener {
         }
         simulation = new Simulation<>(worldMap, animals, configuration);
 
-        if (CSVExportDCLConfig != null) {
+        if (CSVExportDLCConfig != null) {
             simulation.enableStatisticsSaver();
         }
 
         engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
 
-        if (ChartsDCLConfiguration != null) {
+        if (ChartsDLCConfiguration != null) {
             initializeChart();
         }
     }
@@ -417,7 +418,7 @@ public class SimulationPresenter implements MapChangeListener {
         if (avgLifespanLabel != null)
             avgLifespanLabel.setText(String.format("%.2f", simulation.getAverageLifespan()));
 
-        if (ChartsDCLConfiguration != null) {
+        if (ChartsDLCConfiguration != null) {
             updateHistoryAndChart();
         }
     }
