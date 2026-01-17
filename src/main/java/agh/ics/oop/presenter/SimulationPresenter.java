@@ -445,6 +445,17 @@ public class SimulationPresenter implements MapChangeListener {
         }
     }
 
+    private Number getMetricValue(DailyStat stat, String metric) {
+        return switch (metric) {
+            case "Animals" -> stat.animals();
+            case "Plants" -> stat.plants();
+            case "Free Fields" -> stat.freeFields();
+            case "Avg Energy" -> stat.avgEnergy();
+            case "Avg Lifespan" -> stat.avgLifespan();
+            default -> 0;
+        };
+    }
+
     private void updateHistoryAndChart() {
         var day = simulation.getCurrentDay();
         int animals = simulation.getAnimalCount();
@@ -458,14 +469,7 @@ public class SimulationPresenter implements MapChangeListener {
 
         if (currentSeries != null) {
             String metric = metricComboBox.getValue();
-            Number value = switch (metric) {
-                case "Animals" -> stat.animals();
-                case "Plants" -> stat.plants();
-                case "Free Fields" -> stat.freeFields();
-                case "Avg Energy" -> stat.avgEnergy();
-                case "Avg Lifespan" -> stat.avgLifespan();
-                default -> 0;
-            };
+            Number value = getMetricValue(stat, metric);
 
             if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
                 if (day + 5 > xAxis.getUpperBound()) {
@@ -488,14 +492,8 @@ public class SimulationPresenter implements MapChangeListener {
         currentSeries.setName(metric);
 
         for (DailyStat stat : statsHistory) {
-            Number value = switch (metric) {
-                case "Animals" -> stat.animals();
-                case "Plants" -> stat.plants();
-                case "Free Fields" -> stat.freeFields();
-                case "Avg Energy" -> stat.avgEnergy();
-                case "Avg Lifespan" -> stat.avgLifespan();
-                default -> 0;
-            };
+            Number value = getMetricValue(stat, metric);
+            
             currentSeries.getData().add(new XYChart.Data<>(stat.day(), value));
         }
     }
