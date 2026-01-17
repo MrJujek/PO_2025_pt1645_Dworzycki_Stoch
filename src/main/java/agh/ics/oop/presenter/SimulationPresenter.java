@@ -61,7 +61,7 @@ public class SimulationPresenter implements MapChangeListener {
     private FastAnimalsDLCConfiguration fastDLCConfiguration;
     private GraphicsDLCConfiguration graphicsDLCConfiguration;
     private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
-    private CSVExportDLCConfiguration CSVExportDCLConfiguration;
+    private CSVExportDLCConfiguration CSVExportDCLConfig;
 
     private Simulation<WorldElement, Vector2d> simulation;
 
@@ -84,8 +84,8 @@ public class SimulationPresenter implements MapChangeListener {
         this.animalEnergyBarDLCConfiguration = animalEnergyBarDLCConfiguration;
     }
 
-    public void setCSVExportDCLConfiguration(CSVExportDLCConfiguration CSVExportDCLConfiguration) {
-        this.CSVExportDCLConfiguration = CSVExportDCLConfiguration;
+    public void setCSVExportDCLConfig(CSVExportDLCConfiguration CSVExportDCLConfig) {
+        this.CSVExportDCLConfig = CSVExportDCLConfig;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
@@ -138,6 +138,10 @@ public class SimulationPresenter implements MapChangeListener {
             }).limit(configuration.animalCount()).collect(Collectors.toList());
         }
         simulation = new Simulation<>(worldMap, animals, configuration);
+
+        if (CSVExportDCLConfig != null) {
+            simulation.enableStatisticsSaver();
+        }
 
         engine = new SimulationEngine(List.of(simulation));
         engine.runAsync();
