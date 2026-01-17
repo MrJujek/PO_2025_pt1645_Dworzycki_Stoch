@@ -17,6 +17,7 @@ import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -26,6 +27,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
+import javafx.util.StringConverter;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -37,7 +39,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     private static final double OFFSET = 40.0;
     private final Map<MapDirection, Image> borderImages = new HashMap<>();
-    private final List<DailyStat> statsHistory = new ArrayList<DailyStat>();
+    private final List<DailyStat> statsHistory = new ArrayList<>();
     @FXML
     private Label moveInfoLabel;
     @FXML
@@ -172,11 +174,31 @@ public class SimulationPresenter implements MapChangeListener {
 
         metricComboBox.getItems().addAll("Animals", "Plants", "Free Fields", "Avg Energy", "Avg Lifespan");
         metricComboBox.getSelectionModel().select("Animals");
-        metricComboBox.setOnAction(event -> updateChartData());
+        metricComboBox.setOnAction(_ -> updateChartData());
 
         currentSeries = new XYChart.Series<>();
         currentSeries.setName("Animals");
         statsChart.getData().add(currentSeries);
+
+        if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
+            xAxis.setForceZeroInRange(false);
+            xAxis.setAutoRanging(false);
+            xAxis.setLowerBound(1);
+            xAxis.setUpperBound(20);
+            xAxis.setTickUnit(1);
+            xAxis.setMinorTickVisible(false);
+            xAxis.setTickLabelFormatter(new StringConverter<>() {
+                @Override
+                public String toString(Number object) {
+                    return String.valueOf(object.intValue());
+                }
+
+                @Override
+                public Number fromString(String string) {
+                    return Integer.valueOf(string);
+                }
+            });
+        }
     }
 
     public void stopSimulation() {
@@ -444,6 +466,14 @@ public class SimulationPresenter implements MapChangeListener {
                 case "Avg Lifespan" -> stat.avgLifespan();
                 default -> 0;
             };
+
+            if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
+                if (day + 5 > xAxis.getUpperBound()) {
+                    xAxis.setUpperBound(day + 5);
+                    xAxis.setTickUnit(Math.max(1, xAxis.getUpperBound() / 15));
+                }
+            }
+
             currentSeries.getData().add(new XYChart.Data<>(day, value));
         }
     }
