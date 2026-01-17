@@ -1,5 +1,6 @@
 package agh.ics.oop.presenter;
 
+import agh.ics.oop.model.config.AnimalEnergyBarDLCConfiguration;
 import agh.ics.oop.model.config.FastAnimalsDLCConfiguration;
 import agh.ics.oop.model.config.GraphicsDLCConfiguration;
 import agh.ics.oop.model.config.SimulationConfiguration;
@@ -62,6 +63,7 @@ public class SimulationPresenter implements MapChangeListener {
     private SimulationConfiguration configuration;
     private FastAnimalsDLCConfiguration fastDLCConfiguration;
     private GraphicsDLCConfiguration graphicsDLCConfiguration;
+    private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
 
     private Simulation<WorldElement, Vector2d> simulation;
 
@@ -78,6 +80,10 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void setGraphicsDLCConfiguration(GraphicsDLCConfiguration graphicsDLCConfiguration) {
         this.graphicsDLCConfiguration = graphicsDLCConfiguration;
+    }
+
+    public void setAnimalEnergyBarDLCConfiguration(AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration) {
+        this.animalEnergyBarDLCConfiguration = animalEnergyBarDLCConfiguration;
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
@@ -305,6 +311,18 @@ public class SimulationPresenter implements MapChangeListener {
                 if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
                     gc.setFill(Color.GOLD);
                     gc.fillOval(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                }
+                if (animalEnergyBarDLCConfiguration != null) {
+                    double energyBar = ((float) animal.getEnergy() / configuration.initialEnergy());
+                    if (energyBar <= 0.1) {
+                        gc.setFill(Color.RED);
+                    } else if (energyBar <= 0.5) {
+                        gc.setFill(Color.YELLOW);
+                    } else if (energyBar <= 1) {
+                        gc.setFill(Color.DARKGREEN);
+                    }
+                    double barLength = CELL_WIDTH * energyBar + 1;
+                    gc.fillRect(drawX, drawY + 2, Math.min(barLength, CELL_WIDTH), 8);
                 }
                 gc.setFill(Color.RED);
             } else if (element instanceof Grass) {
