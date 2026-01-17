@@ -3,8 +3,8 @@ package agh.ics.oop.simulation;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.UUID;
 
 public class StatisticsSaver {
@@ -12,8 +12,7 @@ public class StatisticsSaver {
     private final String filename;
 
     public StatisticsSaver(UUID mapID) {
-        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
-        this.filename = "simulation_stats_" + mapID + ".csv";
+        this.filename = "stats/simulation_stats_" + mapID + ".csv";
         initializeFile();
     }
 
@@ -23,15 +22,21 @@ public class StatisticsSaver {
                     day, animals, plants, freeFields, avgEnergy, avgLifespan, genotype);
             writer.write(record);
             writer.newLine();
+
         } catch (IOException e) {
             System.err.println("Could not save statistics record: " + e.getMessage());
         }
     }
 
     private void initializeFile() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
-            writer.write(CSV_HEADER);
-            writer.newLine();
+        try {
+            Files.createDirectories(Paths.get("stats"));
+
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
+                writer.write(CSV_HEADER);
+                writer.newLine();
+            }
+
         } catch (IOException e) {
             System.err.println("Could not initialize statistics file: " + e.getMessage());
         }
