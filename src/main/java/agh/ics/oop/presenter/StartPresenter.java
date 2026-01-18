@@ -67,6 +67,35 @@ public class StartPresenter {
     private Button startButton;
 
     @FXML
+    public void initialize() {
+        ConfigurationValidator validator = new ConfigurationValidator(startButton);
+
+        validator.addIntConstraint(mapWidth, 5, 200);
+        validator.addIntConstraint(mapHeight, 5, 200);
+        validator.addIntConstraint(initialEnergy, 0, 10000);
+        validator.addIntConstraint(dailyEnergyCost, 0, 1000);
+        validator.addIntConstraint(dailyPlantGrowth, 0, 1000);
+        validator.addIntConstraint(plantCount, 0, 10000);
+        validator.addIntConstraint(animalCount, 0, 10000);
+        validator.addIntConstraint(genomeLength, 1, 100);
+        validator.addIntConstraint(simulationSpan, 1, 100000);
+        validator.addIntConstraint(eatenEnergy, 0, 1000);
+        validator.addIntConstraint(minBreedingEnergy, 0, 10000);
+        validator.addIntConstraint(breedingCost, 0, 10000);
+        validator.addIntConstraint(minMutations, 0, 100);
+        validator.addIntConstraint(maxMutations, 0, 100);
+        validator.addIntConstraint(jungleSpawnProbability, 0, 100);
+
+        validator.addConditionalIntConstraint(energyThreshold, 0, 10000, FastAnimalsDLC::isSelected);
+        validator.addConditionalIntConstraint(AdditionalMoveChance, 0, 100, FastAnimalsDLC::isSelected);
+        validator.addConditionalIntConstraint(maximumAdditionalMoves, 0, 100, FastAnimalsDLC::isSelected);
+
+        FastAnimalsDLC.selectedProperty().addListener(((_, _, _) -> validator.validate()));
+
+        validator.validate();
+    }
+
+    @FXML
     private void onSimulationStartClicked() {
         DLCConfigurations.clear();
         try {
@@ -153,7 +182,7 @@ public class StartPresenter {
         configureStage(stage, viewRoot);
         stage.show();
 
-        stage.setOnCloseRequest(event -> presenter.stopSimulation());
+        stage.setOnCloseRequest(_ -> presenter.stopSimulation());
 
         presenter.runSimulation();
     }
