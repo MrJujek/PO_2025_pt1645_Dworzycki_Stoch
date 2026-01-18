@@ -88,8 +88,11 @@ public class MapRenderer {
         double offsetY = (canvasHeight - mapPixelHeight) / 2;
 
         drawBackground(gc, minX, minY, maxX, maxY, worldMap, cellSize, offsetX, offsetY);
-        drawAxis(gc, minX, maxY, cols, rows, cellSize, offsetX, offsetY);
         drawObjects(gc, minX, maxY, worldMap, simulation, cellSize, offsetX, offsetY);
+
+        if (cellSize > 14) {
+            drawAxis(gc, minX, maxY, cols, rows, cellSize, offsetX, offsetY);
+        }
 
         if (!imagesLoaded) {
             drawGridLines(gc, mapPixelWidth, mapPixelHeight, cols, rows, cellSize, offsetX, offsetY);
@@ -228,6 +231,24 @@ public class MapRenderer {
 
             double drawX = (position.getX() - minX) * cellSize + offsetX;
             double drawY = (maxY - position.getY()) * cellSize + offsetY;
+
+            if (cellSize < 15) {
+                if (element instanceof Animal animal) {
+                    if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
+                        gc.setFill(Color.GOLD);
+                    } else {
+                        gc.setFill(Color.RED);
+                    }
+                    gc.fillRect(drawX, drawY, cellSize, cellSize);
+                } else if (element instanceof Grass) {
+                    gc.setFill(Color.DARKGREEN);
+                    gc.fillRect(drawX, drawY, cellSize, cellSize);
+                } else {
+                    gc.setFill(Color.BLUE);
+                    gc.fillRect(drawX, drawY, cellSize, cellSize);
+                }
+                continue;
+            }
 
             if (element instanceof Animal animal) {
                 if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
