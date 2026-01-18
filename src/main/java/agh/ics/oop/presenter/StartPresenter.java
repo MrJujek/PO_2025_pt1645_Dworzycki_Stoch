@@ -3,16 +3,22 @@ package agh.ics.oop.presenter;
 import agh.ics.oop.model.config.*;
 import agh.ics.oop.model.map.AbstractWorldMap;
 import agh.ics.oop.model.map.ClassicMap;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -66,6 +72,10 @@ public class StartPresenter {
     private CheckBox ChartsDLC;
     @FXML
     private Button startButton;
+    @FXML
+    private Button saveConfigButton;
+    @FXML
+    private Button loadConfigButton;
 
     @FXML
     public void initialize() {
@@ -101,10 +111,7 @@ public class StartPresenter {
         DLCConfigurations.clear();
         try {
             if (FastAnimalsDLC.isSelected()) {
-                FastAnimalsDLCConfiguration FastConfig = new FastAnimalsDLCConfiguration(
-                        Integer.parseInt(energyThreshold.getText()),
-                        Integer.parseInt(AdditionalMoveChance.getText()) / 100,
-                        Integer.parseInt(maximumAdditionalMoves.getText()));
+                FastAnimalsDLCConfiguration FastConfig = createFastAnimalsDLCConfiguration();
                 DLCConfigurations.add(FastConfig);
             }
 
@@ -125,23 +132,7 @@ public class StartPresenter {
                 DLCConfigurations.add(new ChartsDLCConfiguration());
             }
 
-            SimulationConfiguration configuration = new SimulationConfiguration(
-                    Integer.parseInt(mapWidth.getText()),
-                    Integer.parseInt(mapHeight.getText()),
-                    Integer.parseInt(initialEnergy.getText()),
-                    Integer.parseInt(dailyEnergyCost.getText()),
-                    Integer.parseInt(dailyPlantGrowth.getText()),
-                    Integer.parseInt(plantCount.getText()),
-                    Integer.parseInt(animalCount.getText()),
-                    Integer.parseInt(genomeLength.getText()),
-                    Integer.parseInt(simulationSpan.getText()),
-                    Integer.parseInt(eatenEnergy.getText()),
-                    Integer.parseInt(minBreedingEnergy.getText()),
-                    Integer.parseInt(breedingCost.getText()),
-                    Integer.parseInt(minMutations.getText()),
-                    Integer.parseInt(maxMutations.getText()),
-                    (double) Integer.parseInt(jungleSpawnProbability.getText()) / 100
-            );
+            SimulationConfiguration configuration = createSimulationConfiguration();
 
             ClassicMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
 
@@ -154,6 +145,112 @@ public class StartPresenter {
             alert.setContentText("Please check the correctness of the input data:\n" + e.getMessage());
             alert.showAndWait();
         }
+    }
+
+    @FXML
+    private void onSaveConfigClicked(ActionEvent event) {
+        Node source = (Node) event.getSource();
+        Stage stage = (Stage) source.getScene().getWindow();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.enable(SerializationFeature.INDENT_OUTPUT);
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Wybierz miejsce zapisu konfiguracji");
+
+        fileChooser.setInitialFileName("config.json");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Pliki JSON", "*.json")
+        );
+
+
+        File file = fileChooser.showSaveDialog(stage);
+        if (file != null) {
+            try {
+                mapper.writeValue(file, new SaveConfigDLCConfiguration(createSimulationConfiguration(),
+                        createFastAnimalsDLCConfiguration(),
+                        EnergyBarDLC.isSelected(),
+                        ChartsDLC.isSelected(),
+                        FastAnimalsDLC.isSelected(),
+                        CSVExportDLC.isSelected(),
+                        GraphicsDLC.isSelected()));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private FastAnimalsDLCConfiguration createFastAnimalsDLCConfiguration() {
+        return new FastAnimalsDLCConfiguration(
+                Integer.parseInt(energyThreshold.getText()),
+                ((double) Integer.parseInt(AdditionalMoveChance.getText()) / 100),
+                Integer.parseInt(maximumAdditionalMoves.getText()));
+    }
+
+    @FXML
+    private void onLoadConfigClicked(ActionEvent event) {
+        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Wybierz plik konfiguracji");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Pliki JSON", "*.json")
+        );
+        File file = fileChooser.showOpenDialog(stage);
+
+        if (file != null) {
+            try {
+                ObjectMapper mapper = new ObjectMapper();
+
+                SaveConfigDLCConfiguration config = mapper.readValue(file, SaveConfigDLCConfiguration.class);
+                FastAnimalsDLC.setSelected(config.fastAnimalsDLC());
+                EnergyBarDLC.setSelected(config.animalEnergyBarDLC());
+                GraphicsDLC.setSelected(config.graphicsDLC());
+                CSVExportDLC.setSelected(config.CSVExportDLC());
+                ChartsDLC.setSelected(config.chartDLC());
+                SimulationConfiguration simulationConfiguration = config.simulationConfiguration();
+                mapWidth.setText(String.valueOf(simulationConfiguration.mapWidth()));
+                mapHeight.setText(String.valueOf(simulationConfiguration.mapHeight()));
+                initialEnergy.setText(String.valueOf(simulationConfiguration.initialEnergy()));
+                dailyEnergyCost.setText(String.valueOf(simulationConfiguration.dailyEnergyCost()));
+                dailyPlantGrowth.setText(String.valueOf(simulationConfiguration.dailyPlantGrowth()));
+                plantCount.setText(String.valueOf(simulationConfiguration.plantCount()));
+                animalCount.setText(String.valueOf(simulationConfiguration.animalCount()));
+                genomeLength.setText(String.valueOf(simulationConfiguration.genomeLength()));
+                simulationSpan.setText(String.valueOf(simulationConfiguration.simulationSpan()));
+                eatenEnergy.setText(String.valueOf(simulationConfiguration.eatenEnergy()));
+                minBreedingEnergy.setText(String.valueOf(simulationConfiguration.minBreedingEnergy()));
+                breedingCost.setText(String.valueOf(simulationConfiguration.breedingCost()));
+                minMutations.setText(String.valueOf(simulationConfiguration.minMutations()));
+                maxMutations.setText(String.valueOf(simulationConfiguration.maxMutations()));
+                FastAnimalsDLCConfiguration fastAnimalsDLCConfiguration = config.fastAnimalsDLCConfiguration();
+                energyThreshold.setText(String.valueOf(fastAnimalsDLCConfiguration.energyThreshold()));
+                AdditionalMoveChance.setText(String.valueOf(fastAnimalsDLCConfiguration.AdditionalMoveChance() * 100));
+                maximumAdditionalMoves.setText(String.valueOf(fastAnimalsDLCConfiguration.maximumAdditionalMoves()));
+
+
+            } catch (IOException e) {
+                System.err.println("Błąd wczytywania: " + e.getMessage());
+            }
+        }
+    }
+
+    private SimulationConfiguration createSimulationConfiguration() {
+        return new SimulationConfiguration(
+                Integer.parseInt(mapWidth.getText()),
+                Integer.parseInt(mapHeight.getText()),
+                Integer.parseInt(initialEnergy.getText()),
+                Integer.parseInt(dailyEnergyCost.getText()),
+                Integer.parseInt(dailyPlantGrowth.getText()),
+                Integer.parseInt(plantCount.getText()),
+                Integer.parseInt(animalCount.getText()),
+                Integer.parseInt(genomeLength.getText()),
+                Integer.parseInt(simulationSpan.getText()),
+                Integer.parseInt(eatenEnergy.getText()),
+                Integer.parseInt(minBreedingEnergy.getText()),
+                Integer.parseInt(breedingCost.getText()),
+                Integer.parseInt(minMutations.getText()),
+                Integer.parseInt(maxMutations.getText()),
+                (double) Integer.parseInt(jungleSpawnProbability.getText()) / 100
+        );
     }
 
     private void startSimulationWindow(AbstractWorldMap map, SimulationConfiguration configuration, ArrayList<DLCConfiguration> DLCConfigurations) throws IOException {
