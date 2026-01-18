@@ -11,7 +11,7 @@
             fx:controller="agh.ics.oop.presenter.SimulationPresenter">
     <top>
         <VBox spacing="10" alignment="CENTER" style="-fx-padding: 10">
-            <Label fx:id="moveInfoLabel" text="Simulation not started" textFill="dodgerblue"/>
+            <Label fx:id="dayLabel" text="Simulation not started" textFill="dodgerblue"/>
             <Button fx:id="simulationPauseButton" text="||" onAction="#onSimulationPauseClicked"/>
         </VBox>
     </top>
@@ -39,7 +39,7 @@
     </bottom>
 
     <left>
-        <VBox spacing="10" alignment="TOP_LEFT"
+        <VBox spacing="10"
               style="-fx-padding: 10; -fx-background-color: lightgrey; -fx-border-width: 0 0 0 1" minWidth="200">
             <Label text="Simulation Statistics" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
             <Label text="Animals:"/>

@@ -30,7 +30,7 @@ import java.util.stream.Stream;
 
 public class SimulationPresenter implements MapChangeListener {
     @FXML
-    private Label moveInfoLabel;
+    private Label dayLabel;
     @FXML
     private Pane mapContainer;
     @FXML
@@ -217,7 +217,7 @@ public class SimulationPresenter implements MapChangeListener {
     public void mapChanged(WorldMap<?, ?> worldMap, String message) {
         Platform.runLater(() -> {
             drawMap();
-            moveInfoLabel.setText(message);
+            dayLabel.setText("Day: " + simulation.getCurrentDay());
             updateStats();
         });
     }
