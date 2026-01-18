@@ -9,10 +9,10 @@ import java.util.List;
 
 public class FastAnimal extends Animal {
     private final int energyThreshold;
-    private final float AdditionalMoveChance;
+    private final double AdditionalMoveChance;
     private final int maximumAdditionalMoves;
 
-    public FastAnimal(Vector2d position, Genotype genotype, int energy, int dailyEnergyCost, int energyThreshold, float AdditionalMoveChance, int maximumAdditionalMoves) {
+    public FastAnimal(Vector2d position, Genotype genotype, int energy, int dailyEnergyCost, int energyThreshold, double AdditionalMoveChance, int maximumAdditionalMoves) {
         this.maximumAdditionalMoves = maximumAdditionalMoves + 1;
         this.AdditionalMoveChance = AdditionalMoveChance;
         this.energyThreshold = energyThreshold;
