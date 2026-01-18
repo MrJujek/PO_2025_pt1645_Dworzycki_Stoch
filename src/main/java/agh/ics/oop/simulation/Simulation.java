@@ -25,6 +25,7 @@ public class Simulation<T, P> implements Runnable {
     private int deadAnimalCount = 0;
     private int totalDeadAnimalAge = 0;
     private StatisticsSaver statisticsSaver;
+    private int currentDay = 0;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, SimulationConfiguration configuration) {
         this.map = map;
@@ -39,6 +40,10 @@ public class Simulation<T, P> implements Runnable {
                 IO.println("Warning: " + e);
             }
         }
+    }
+
+    public int getCurrentDay() {
+        return currentDay;
     }
 
     public List<T> getObjects() {
@@ -56,6 +61,8 @@ public class Simulation<T, P> implements Runnable {
         IO.println("Simulation started");
 
         for (int day = 1; day <= configuration.simulationSpan(); day++) {
+            this.currentDay = day;
+
             synchronized (lock) {
                 while (paused) {
                     try {

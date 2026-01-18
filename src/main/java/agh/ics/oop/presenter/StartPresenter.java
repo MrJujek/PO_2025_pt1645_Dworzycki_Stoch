@@ -60,6 +60,8 @@ public class StartPresenter {
     private CheckBox EnergyBarDLC;
     @FXML
     private CheckBox CSVExportDLC;
+    @FXML
+    private CheckBox ChartsDLC;
 
     @FXML
     private void onSimulationStartClicked() {
@@ -84,6 +86,10 @@ public class StartPresenter {
 
             if (CSVExportDLC.isSelected()) {
                 DLCConfigurations.add(new CSVExportDLCConfiguration());
+            }
+
+            if (ChartsDLC.isSelected()) {
+                DLCConfigurations.add(new ChartsDLCConfiguration());
             }
 
             SimulationConfiguration configuration = new SimulationConfiguration(
@@ -133,7 +139,8 @@ public class StartPresenter {
                 case AnimalEnergyBarDLCConfiguration animalEnergyBarConfiguration ->
                         presenter.setAnimalEnergyBarDLCConfiguration(animalEnergyBarConfiguration);
                 case CSVExportDLCConfiguration CSVExportDLCConfig ->
-                        presenter.setCSVExportDCLConfig(CSVExportDLCConfig);
+                        presenter.setCSVExportDLCConfig(CSVExportDLCConfig);
+                case ChartsDLCConfiguration ChartsDLCConfig -> presenter.setChartDLCConfiguration(ChartsDLCConfig);
             }
         }
 
