@@ -5,6 +5,7 @@ import agh.ics.oop.model.elements.Animal;
 import agh.ics.oop.model.elements.FastAnimal;
 import agh.ics.oop.model.elements.Genotype;
 import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.map.Boundary;
 import agh.ics.oop.model.map.WorldMap;
 import agh.ics.oop.model.simulation.MapChangeListener;
 import agh.ics.oop.model.simulation.SimulationEngine;
@@ -19,6 +20,7 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
@@ -157,6 +159,41 @@ public class SimulationPresenter implements MapChangeListener {
         if (engine != null) {
             engine.terminate();
         }
+    }
+
+    @FXML
+    private void onMapClicked(MouseEvent event) {
+        final double PADDING = 20.0;
+
+        int x = (int) event.getX();
+        int y = (int) event.getY();
+
+        double availableWidth = mapCanvas.getWidth() - 2 * PADDING;
+        double availableHeight = mapCanvas.getHeight() - 2 * PADDING;
+
+        Boundary bounds = worldMap.getCurrentBounds();
+        int minX = bounds.lowerLeft().getX();
+        int minY = bounds.lowerLeft().getY();
+        int maxX = bounds.upperRight().getX();
+        int maxY = bounds.upperRight().getY();
+
+        int cols = maxX - minX + 1;
+        int rows = maxY - minY + 1;
+
+        double cellSize = Math.min(availableWidth / cols, availableHeight / rows);
+
+        double mapPixelWidth = cols * cellSize;
+        double mapPixelHeight = rows * cellSize;
+
+        double offsetX = (mapCanvas.getWidth() - mapPixelWidth) / 2;
+        double offsetY = (mapCanvas.getHeight() - mapPixelHeight) / 2;
+
+        x -= (int) offsetX;
+        y -= (int) offsetY;
+
+        Vector2d cellId = new Vector2d(Math.floorDiv(x, (int) cellSize), Math.floorDiv(y, (int) cellSize));
+
+        List<WorldElement> objects = simulation.getObjects();
     }
 
     @FXML

@@ -90,9 +90,6 @@ public class MapRenderer {
         drawBackground(gc, minX, minY, maxX, maxY, worldMap, cellSize, offsetX, offsetY);
         drawObjects(gc, minX, maxY, worldMap, simulation, cellSize, offsetX, offsetY);
 
-        if (cellSize > 14) {
-            drawAxis(gc, minX, maxY, cols, rows, cellSize, offsetX, offsetY);
-        }
 
         if (!imagesLoaded) {
             drawGridLines(gc, mapPixelWidth, mapPixelHeight, cols, rows, cellSize, offsetX, offsetY);
