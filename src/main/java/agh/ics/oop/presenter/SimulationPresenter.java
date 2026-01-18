@@ -10,6 +10,7 @@ import agh.ics.oop.model.simulation.MapChangeListener;
 import agh.ics.oop.model.simulation.SimulationEngine;
 import agh.ics.oop.model.statistics.DailyStat;
 import agh.ics.oop.model.util.Vector2d;
+import agh.ics.oop.presenter.charts.SimulationChartPresenter;
 import agh.ics.oop.simulation.Simulation;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -17,8 +18,6 @@ import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -27,9 +26,11 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
-import javafx.util.StringConverter;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -39,7 +40,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     private static final double OFFSET = 40.0;
     private final Map<MapDirection, Image> borderImages = new HashMap<>();
-    private final List<DailyStat> statsHistory = new ArrayList<>();
+
     @FXML
     private Label moveInfoLabel;
     @FXML
@@ -65,7 +66,6 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private LineChart<Number, Number> statsChart;
 
-    private XYChart.Series<Number, Number> currentSeries;
     private Image grassImage;
     private Image steppeImage;
     private Image plantImage;
@@ -80,6 +80,8 @@ public class SimulationPresenter implements MapChangeListener {
     private Simulation<WorldElement, Vector2d> simulation;
     private SimulationEngine engine;
     private boolean allPaused = false;
+
+    private SimulationChartPresenter chartPresenter;
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
@@ -103,6 +105,10 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void setChartDLCConfiguration(ChartsDLCConfiguration ChartDLCConfig) {
         this.ChartsDLCConfiguration = ChartDLCConfig;
+
+        if (chartPresenter != null) {
+            chartPresenter.setConfiguration(ChartDLCConfig);
+        }
     }
 
     public void setConfiguration(SimulationConfiguration configuration) {
@@ -130,6 +136,8 @@ public class SimulationPresenter implements MapChangeListener {
 
                 borderImages.put(direction, new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/" + filename))));
             }
+
+            chartPresenter = new SimulationChartPresenter(chartContainer, metricComboBox, statsChart);
         } catch (Exception e) {
             System.err.println("Failed to load images: " + e.getMessage());
             e.printStackTrace();
@@ -164,40 +172,7 @@ public class SimulationPresenter implements MapChangeListener {
         engine.runAsync();
 
         if (ChartsDLCConfiguration != null) {
-            initializeChart();
-        }
-    }
-
-    private void initializeChart() {
-        chartContainer.setManaged(true);
-        chartContainer.setVisible(true);
-
-        metricComboBox.getItems().addAll("Animals", "Plants", "Free Fields", "Avg Energy", "Avg Lifespan");
-        metricComboBox.getSelectionModel().select("Animals");
-        metricComboBox.setOnAction(_ -> updateChartData());
-
-        currentSeries = new XYChart.Series<>();
-        currentSeries.setName("Animals");
-        statsChart.getData().add(currentSeries);
-
-        if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
-            xAxis.setForceZeroInRange(false);
-            xAxis.setAutoRanging(false);
-            xAxis.setLowerBound(1);
-            xAxis.setUpperBound(20);
-            xAxis.setTickUnit(1);
-            xAxis.setMinorTickVisible(false);
-            xAxis.setTickLabelFormatter(new StringConverter<>() {
-                @Override
-                public String toString(Number object) {
-                    return String.valueOf(object.intValue());
-                }
-
-                @Override
-                public Number fromString(String string) {
-                    return Integer.valueOf(string);
-                }
-            });
+            chartPresenter.initialize();
         }
     }
 
@@ -440,61 +415,17 @@ public class SimulationPresenter implements MapChangeListener {
         if (avgLifespanLabel != null)
             avgLifespanLabel.setText(String.format("%.2f", simulation.getAverageLifespan()));
 
-        if (ChartsDLCConfiguration != null) {
-            updateHistoryAndChart();
-        }
-    }
+        if (ChartsDLCConfiguration != null && chartPresenter != null) {
+            int day = simulation.getCurrentDay();
+            int animals = simulation.getAnimalCount();
+            int plants = simulation.getPlantCount();
+            int freeFields = simulation.getFreeFieldCount();
+            double energy = simulation.getAverageEnergy();
+            double lifespan = simulation.getAverageLifespan();
 
-    private Number getMetricValue(DailyStat stat, String metric) {
-        return switch (metric) {
-            case "Animals" -> stat.animals();
-            case "Plants" -> stat.plants();
-            case "Free Fields" -> stat.freeFields();
-            case "Avg Energy" -> stat.avgEnergy();
-            case "Avg Lifespan" -> stat.avgLifespan();
-            default -> 0;
-        };
-    }
+            DailyStat stat = new DailyStat(day, animals, plants, freeFields, energy, lifespan);
 
-    private void updateHistoryAndChart() {
-        var day = simulation.getCurrentDay();
-        int animals = simulation.getAnimalCount();
-        int plants = simulation.getPlantCount();
-        int freeFields = simulation.getFreeFieldCount();
-        double energy = simulation.getAverageEnergy();
-        double lifespan = simulation.getAverageLifespan();
-
-        DailyStat stat = new DailyStat(day, animals, plants, freeFields, energy, lifespan);
-        statsHistory.add(stat);
-
-        if (currentSeries != null) {
-            String metric = metricComboBox.getValue();
-            Number value = getMetricValue(stat, metric);
-
-            if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
-                if (day + 5 > xAxis.getUpperBound()) {
-                    xAxis.setUpperBound(day + 5);
-                    xAxis.setTickUnit(Math.max(1, xAxis.getUpperBound() / 15));
-                }
-            }
-
-            currentSeries.getData().add(new XYChart.Data<>(day, value));
-        }
-    }
-
-    private void updateChartData() {
-        if (currentSeries == null) {
-            return;
-        }
-
-        currentSeries.getData().clear();
-        String metric = metricComboBox.getValue();
-        currentSeries.setName(metric);
-
-        for (DailyStat stat : statsHistory) {
-            Number value = getMetricValue(stat, metric);
-            
-            currentSeries.getData().add(new XYChart.Data<>(stat.day(), value));
+            chartPresenter.onNewData(stat);
         }
     }
 }
