@@ -18,6 +18,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MapRenderer {
     private static final double CELL_WIDTH = 40.0;
     private static final double CELL_HEIGHT = 40.0;
@@ -198,7 +201,15 @@ public class MapRenderer {
 
         boolean useImages = graphicsDLCConfiguration != null;
 
-        for (WorldElement element : worldMap.getElements()) {
+        List<WorldElement> elements = new ArrayList<>(worldMap.getElements());
+
+        elements.sort((e1, e2) -> {
+            int p1 = e1 instanceof Grass ? 1 : (e1 instanceof Animal ? 3 : 2);
+            int p2 = e2 instanceof Grass ? 1 : (e2 instanceof Animal ? 3 : 2);
+            return Integer.compare(p1, p2);
+        });
+
+        for (WorldElement element : elements) {
             Vector2d position = element.getPosition();
 
             double drawX = (position.getX() - minX) * CELL_WIDTH + OFFSET;
