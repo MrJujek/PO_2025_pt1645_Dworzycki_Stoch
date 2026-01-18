@@ -9,6 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+/**
+ * Validates configuration fields in the simulation setup.
+ * Handles input restrictions, range checking and UI feedback
+ * (error styles, button disable).
+ */
 public class ConfigurationValidator {
     private final Button startButton;
     private final List<ValidatorItem> constraints = new ArrayList<>();
@@ -17,17 +22,39 @@ public class ConfigurationValidator {
         this.startButton = startButton;
     }
 
+    /**
+     * Adds an integer constraint to a text field.
+     * Should be used only for always active fields.
+     *
+     * @param field The text field to validate.
+     * @param min   The minimum allowed value (inclusive).
+     * @param max   The maximum allowed value (inclusive).
+     */
     public void addIntConstraint(TextField field, int min, int max) {
         addConditionalIntConstraint(field, min, max, () -> true);
     }
 
+    /**
+     * Adds a conditional integer constraint.
+     * The validation is only applied if the condition is met.
+     * (e.g. checkbox is selected)
+     *
+     * @param field           The text field to validate.
+     * @param min             The minimum allowed value (inclusive).
+     * @param max             The maximum allowed value (inclusive).
+     * @param activeCondition A supplier that returns true if validation should be active.
+     */
     public void addConditionalIntConstraint(TextField field, int min, int max, BooleanSupplier activeCondition) {
         configureNumericTextField(field);
         constraints.add(new ValidatorItem(field, min, max, activeCondition));
 
-        field.textProperty().addListener(((observable, oldValue, newValue) -> validate()));
+        field.textProperty().addListener(((_, _, _) -> validate()));
     }
 
+    /**
+     * Validates all registered constraints.
+     * Updates field styles and the start button state.
+     */
     public void validate() {
         boolean isValid = true;
 
