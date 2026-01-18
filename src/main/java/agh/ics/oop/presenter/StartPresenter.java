@@ -6,6 +6,7 @@ import agh.ics.oop.model.map.ClassicMap;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
@@ -62,6 +63,8 @@ public class StartPresenter {
     private CheckBox CSVExportDLC;
     @FXML
     private CheckBox ChartsDLC;
+    @FXML
+    private Button startButton;
 
     @FXML
     private void onSimulationStartClicked() {
