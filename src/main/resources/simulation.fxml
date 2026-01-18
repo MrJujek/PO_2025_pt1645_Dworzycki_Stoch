@@ -23,10 +23,11 @@
     </center>
 
     <bottom>
-        <VBox fx:id="chartContainer" alignment="CENTER" spacing="5" managed="false" visible="false">
+        <VBox fx:id="chartContainer" alignment="CENTER" spacing="5" managed="false" visible="false"
+              style="-fx-background-color: white; -fx-padding: 10">
             <MenuButton fx:id="metricMenuButton" prefWidth="200" text="Wybierz metrykę"/>
             <LineChart fx:id="statsChart" title="Statystyki Symulacji" animated="false"
-                       createSymbols="false" maxHeight="200">
+                       createSymbols="false" maxHeight="200" legendSide="RIGHT">
                 <xAxis>
                     <NumberAxis label="Dzień"/>
                 </xAxis>
