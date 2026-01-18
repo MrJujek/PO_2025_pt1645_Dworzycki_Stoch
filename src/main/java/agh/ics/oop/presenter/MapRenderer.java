@@ -161,25 +161,35 @@ public class MapRenderer {
     }
 
     private void drawAxis(GraphicsContext gc, double minX, double maxY, double cols, double rows, double cellSize, double offsetX, double offsetY) {
-        configureFont(gc, Color.BLACK);
+        gc.setFill(Color.BLACK);
+
+        double labelPadding = 5.0;
+
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setTextBaseline(VPos.BOTTOM);
 
         for (int i = 0; i < cols; i++) {
             double x = offsetX + i * cellSize + cellSize / 2;
-            double y = offsetY / 2;
+            double y = offsetY - labelPadding;
 
             int label = (int) (minX + i);
             gc.fillText(Integer.toString(label), x, y);
         }
 
+        gc.setTextAlign(TextAlignment.RIGHT);
+        gc.setTextBaseline(VPos.CENTER);
+
         for (int i = 0; i < rows; i++) {
-            double x = offsetX / 2;
+            double x = offsetX - labelPadding;
             double y = offsetY + i * cellSize + cellSize / 2;
 
             int label = (int) (maxY - i);
             gc.fillText(Integer.toString(label), x, y);
         }
 
-        gc.fillText("y\\x", offsetX / 2, offsetY / 2);
+        gc.setTextAlign(TextAlignment.RIGHT);
+        gc.setTextBaseline(VPos.BOTTOM);
+        gc.fillText("y\\x", offsetX - labelPadding, offsetY - labelPadding);
     }
 
     private void drawGridLines(GraphicsContext gc, double width, double height, double cols, double rows, double cellSize, double offsetX, double offsetY) {
