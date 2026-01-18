@@ -239,7 +239,12 @@ public class MapRenderer {
 
             } else if (element instanceof Grass) {
                 if (useImages && imageLoader.getTerrainImage("plant") != null) {
-                    gc.drawImage(imageLoader.getTerrainImage("plant"), drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                    double plantWidth = CELL_WIDTH * 0.75;
+                    double plantHeight = CELL_HEIGHT * 0.75;
+                    double offsetX = (CELL_WIDTH - plantWidth) / 2;
+                    double offsetY = (CELL_HEIGHT - plantHeight) / 2;
+
+                    gc.drawImage(imageLoader.getTerrainImage("plant"), drawX + offsetX, drawY + offsetY, plantWidth, plantHeight);
                     continue;
                 } else {
                     gc.setFill(Color.DARKGREEN);
@@ -258,5 +263,4 @@ public class MapRenderer {
         gc.setFont(new Font("Monospaced", 16));
         gc.setFill(color);
     }
-
 }
