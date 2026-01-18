@@ -3,10 +3,7 @@ package agh.ics.oop.presenter;
 import agh.ics.oop.model.config.AnimalEnergyBarDLCConfiguration;
 import agh.ics.oop.model.config.GraphicsDLCConfiguration;
 import agh.ics.oop.model.config.SimulationConfiguration;
-import agh.ics.oop.model.elements.Animal;
-import agh.ics.oop.model.elements.Genotype;
-import agh.ics.oop.model.elements.Grass;
-import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.elements.*;
 import agh.ics.oop.model.enums.MapDirection;
 import agh.ics.oop.model.map.Boundary;
 import agh.ics.oop.model.map.ClassicMap;
@@ -212,8 +209,10 @@ public class MapRenderer {
                     gc.setFill(Color.GOLD);
                     gc.fillOval(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                 }
+
                 if (animalEnergyBarDLCConfiguration != null) {
                     double energyBar = ((float) animal.getEnergy() / configuration.initialEnergy());
+
                     if (energyBar <= 0.1) {
                         gc.setFill(Color.RED);
                     } else if (energyBar <= 0.5) {
@@ -221,10 +220,23 @@ public class MapRenderer {
                     } else if (energyBar <= 1) {
                         gc.setFill(Color.DARKGREEN);
                     }
+
                     double barLength = CELL_WIDTH * energyBar + 1;
                     gc.fillRect(drawX, drawY + 2, Math.min(barLength, CELL_WIDTH), 8);
                 }
+
+                if (useImages) {
+                    boolean isFast = animal instanceof FastAnimal;
+                    Image sprite = imageLoader.getAnimalImage(isFast, animal.getDirection());
+
+                    if (sprite != null) {
+                        gc.drawImage(sprite, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                        continue;
+                    }
+                }
+
                 gc.setFill(Color.RED);
+
             } else if (element instanceof Grass) {
                 if (useImages && imageLoader.getTerrainImage("plant") != null) {
                     gc.drawImage(imageLoader.getTerrainImage("plant"), drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
