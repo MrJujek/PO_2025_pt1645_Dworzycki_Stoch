@@ -29,6 +29,8 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private Label moveInfoLabel;
     @FXML
+    private VBox mapContainer;
+    @FXML
     private Canvas mapCanvas;
     @FXML
     private Button simulationPauseButton;
@@ -110,6 +112,12 @@ public class SimulationPresenter implements MapChangeListener {
         mapRenderer = new MapRenderer(mapCanvas);
 
         chartPresenter = new SimulationChartPresenter(chartContainer, metricMenuButton, statsChart);
+
+        mapCanvas.widthProperty().bind(mapContainer.widthProperty());
+        mapCanvas.heightProperty().bind(mapContainer.heightProperty());
+
+        mapCanvas.widthProperty().addListener((_, _, _) -> drawMap());
+        mapCanvas.heightProperty().addListener((_, _, _) -> drawMap());
     }
 
     public void runSimulation() {
