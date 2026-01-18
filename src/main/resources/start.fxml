@@ -134,6 +134,22 @@
                         <TextField fx:id="maximumAdditionalMoves" text="5" GridPane.rowIndex="2"
                                    GridPane.columnIndex="1"/>
                     </GridPane>
+                    <GridPane vgap="8" hgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints halignment="RIGHT" hgrow="NEVER"/>
+                            <ColumnConstraints halignment="LEFT" hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Button fx:id="saveConfigButton" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                                text="Zapisz ustawienia" wrapText="true"
+                                onAction="#onSaveConfigClicked"
+                                textAlignment="CENTER"
+                                styleClass="action-button" maxWidth="150"/>
+                        <Button fx:id="loadConfigButton" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                text="Wczytaj ustawienia" wrapText="true"
+                                onAction="#onLoadConfigClicked"
+                                textAlignment="CENTER"
+                                styleClass="action-button" maxWidth="150"/>
+                    </GridPane>
                 </VBox>
             </VBox>
         </HBox>
