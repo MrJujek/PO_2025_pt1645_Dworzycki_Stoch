@@ -19,6 +19,7 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -29,7 +30,7 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private Label moveInfoLabel;
     @FXML
-    private VBox mapContainer;
+    private Pane mapContainer;
     @FXML
     private Canvas mapCanvas;
     @FXML
