@@ -24,7 +24,7 @@
 
     <bottom>
         <VBox fx:id="chartContainer" alignment="CENTER" spacing="5" managed="false" visible="false">
-            <ComboBox fx:id="metricComboBox" prefWidth="200" promptText="Wybierz metrykę"/>
+            <MenuButton fx:id="metricMenuButton" prefWidth="200" text="Wybierz metrykę"/>
             <LineChart fx:id="statsChart" title="Statystyki Symulacji" animated="false"
                        createSymbols="false" maxHeight="200">
                 <xAxis>

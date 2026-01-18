@@ -5,22 +5,28 @@ import agh.ics.oop.model.statistics.DailyStat;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.ComboBox;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.MenuButton;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class SimulationChartPresenter {
     private final VBox chartContainer;
-    private final ComboBox<String> metricComboBox;
+    private final MenuButton metricMenuButton;
     private final LineChart<Number, Number> statsChart;
 
     private final StatisticsHistory history;
-    private XYChart.Series<Number, Number> currentSeries;
+    private final List<String> availableMetrics = List.of("Animals", "Plants", "Free Fields", "Avg Energy", "Avg Lifespan");
+    private final Map<String, XYChart.Series<Number, Number>> activeSeries = new HashMap<>();
     private ChartsDLCConfiguration configuration;
 
-    public SimulationChartPresenter(VBox chartContainer, ComboBox<String> metricComboBox, LineChart<Number, Number> statsChart) {
+    public SimulationChartPresenter(VBox chartContainer, MenuButton metricMenuButton, LineChart<Number, Number> statsChart) {
         this.chartContainer = chartContainer;
-        this.metricComboBox = metricComboBox;
+        this.metricMenuButton = metricMenuButton;
         this.statsChart = statsChart;
         this.history = new StatisticsHistory();
     }
@@ -37,13 +43,21 @@ public class SimulationChartPresenter {
         chartContainer.setManaged(true);
         chartContainer.setVisible(true);
 
-        metricComboBox.getItems().addAll("Animals", "Plants", "Free Fields", "Avg Energy", "Avg Lifespan");
-        metricComboBox.getSelectionModel().select("Animals");
-        metricComboBox.setOnAction(_ -> updateChartData());
+        for (String metric : availableMetrics) {
+            CheckMenuItem item = new CheckMenuItem(metric);
 
-        currentSeries = new XYChart.Series<>();
-        currentSeries.setName("Animals");
-        statsChart.getData().add(currentSeries);
+            item.selectedProperty().addListener((_, _, newValue) -> {
+                if (newValue) {
+                    addSeries(metric);
+                } else {
+                    removeSeries(metric);
+                }
+            });
+
+            metricMenuButton.getItems().add(item);
+        }
+
+        ((CheckMenuItem) metricMenuButton.getItems().getFirst()).setSelected(true);
 
         if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
             xAxis.setForceZeroInRange(false);
@@ -66,6 +80,31 @@ public class SimulationChartPresenter {
         }
     }
 
+    private void addSeries(String metric) {
+        if (activeSeries.containsKey(metric)) {
+            return;
+        }
+
+        XYChart.Series<Number, Number> series = new XYChart.Series<>();
+        series.setName(metric);
+        activeSeries.put(metric, series);
+        statsChart.getData().add(series);
+
+        for (DailyStat stat : history.getAllStats()) {
+            Number value = getMetricValue(stat, metric);
+
+            series.getData().add(new XYChart.Data<>(stat.day(), value));
+        }
+    }
+
+    private void removeSeries(String metric) {
+        XYChart.Series<Number, Number> series = activeSeries.remove(metric);
+
+        if (series != null) {
+            statsChart.getData().remove(series);
+        }
+    }
+
     private Number getMetricValue(DailyStat stat, String metric) {
         return switch (metric) {
             case "Animals" -> stat.animals();
@@ -84,34 +123,19 @@ public class SimulationChartPresenter {
 
         history.addDay(stat);
 
-        if (currentSeries != null) {
-            String metric = metricComboBox.getValue();
-            Number value = getMetricValue(stat, metric);
-
-            if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
-                if (stat.day() + 5 > xAxis.getUpperBound()) {
-                    xAxis.setUpperBound(stat.day() + 5);
-                    xAxis.setTickUnit(Math.max(1, xAxis.getUpperBound() / 15));
-                }
+        if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
+            if (stat.day() + 5 > xAxis.getUpperBound()) {
+                xAxis.setUpperBound(stat.day() + 5);
+                xAxis.setTickUnit(Math.max(1, xAxis.getUpperBound() / 15));
             }
-
-            currentSeries.getData().add(new XYChart.Data<>(stat.day(), value));
-        }
-    }
-
-    private void updateChartData() {
-        if (currentSeries == null) {
-            return;
         }
 
-        currentSeries.getData().clear();
-        String metric = metricComboBox.getValue();
-        currentSeries.setName(metric);
-
-        for (DailyStat stat : history.getAllStats()) {
+        for (var entry : activeSeries.entrySet()) {
+            String metric = entry.getKey();
+            XYChart.Series<Number, Number> series = entry.getValue();
             Number value = getMetricValue(stat, metric);
 
-            currentSeries.getData().add(new XYChart.Data<>(stat.day(), value));
+            series.getData().add(new XYChart.Data<>(stat.day(), value));
         }
     }
 }

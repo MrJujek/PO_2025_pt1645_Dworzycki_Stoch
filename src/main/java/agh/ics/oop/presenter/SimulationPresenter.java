@@ -17,8 +17,8 @@ import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.chart.LineChart;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -47,7 +47,7 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private VBox chartContainer;
     @FXML
-    private ComboBox<String> metricComboBox;
+    private MenuButton metricMenuButton;
     @FXML
     private LineChart<Number, Number> statsChart;
 
@@ -110,7 +110,7 @@ public class SimulationPresenter implements MapChangeListener {
         mapRenderer = new MapRenderer(mapCanvas);
         mapRenderer.initialize();
 
-        chartPresenter = new SimulationChartPresenter(chartContainer, metricComboBox, statsChart);
+        chartPresenter = new SimulationChartPresenter(chartContainer, metricMenuButton, statsChart);
     }
 
     public void runSimulation() {
