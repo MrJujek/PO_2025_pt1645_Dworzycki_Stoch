@@ -17,8 +17,8 @@
     </top>
 
     <center>
-        <Pane fx:id="mapContainer" style="-fx-background-color: lightgrey">
-            <Canvas fx:id="mapCanvas" width="500" height="500"/>
+        <Pane fx:id="mapContainer" style="-fx-background-color: gray">
+            <Canvas fx:id="mapCanvas" width="500" height="500" onMouseClicked="#onMapClicked"/>
         </Pane>
     </center>
 
@@ -57,4 +57,7 @@
                    style="-fx-font-size: 10px;"/>
         </VBox>
     </left>
+    <right>
+
+    </right>
 </BorderPane>
