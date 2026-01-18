@@ -21,10 +21,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-
 public class MapRenderer {
     private static final double CELL_WIDTH = 40.0;
     private static final double CELL_HEIGHT = 40.0;
@@ -33,11 +29,7 @@ public class MapRenderer {
 
     private final Canvas mapCanvas;
 
-    private final Map<MapDirection, Image> borderImages = new HashMap<>();
-
-    private Image grassImage;
-    private Image steppeImage;
-    private Image plantImage;
+    private final MapImageLoader imageLoader = new MapImageLoader();
 
     private SimulationConfiguration configuration;
     private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
@@ -60,29 +52,7 @@ public class MapRenderer {
     }
 
     public void initialize() {
-        try {
-            grassImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/grass.png")));
-            steppeImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/steppe.png")));
-            plantImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/plant.png")));
-
-            for (MapDirection direction : MapDirection.values()) {
-                String filename = switch (direction) {
-                    case MapDirection.NORTH -> "border_n.png";
-                    case MapDirection.NORTHEAST -> "border_ne.png";
-                    case MapDirection.EAST -> "border_e.png";
-                    case MapDirection.SOUTHEAST -> "border_se.png";
-                    case MapDirection.SOUTH -> "border_s.png";
-                    case MapDirection.SOUTHWEST -> "border_sw.png";
-                    case MapDirection.WEST -> "border_w.png";
-                    case MapDirection.NORTHWEST -> "border_nw.png";
-                };
-
-                borderImages.put(direction, new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/" + filename))));
-            }
-        } catch (Exception e) {
-            System.err.println("Failed to load images: " + e.getMessage());
-            e.printStackTrace();
-        }
+        imageLoader.initialize();
     }
 
     public void render(WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation) {
@@ -134,34 +104,34 @@ public class MapRenderer {
         for (int x = (int) minX; x <= maxX; x++) {
             for (int y = (int) minY; y <= maxY; y++) {
                 Vector2d pos = new Vector2d(x, y);
-                Image bg = steppeImage;
+                Image bg = imageLoader.getTerrainImage("steppe");
 
                 boolean useImages = graphicsDLCConfiguration != null;
 
                 if (useImages) {
                     if (jungleBounds != null) {
                         if (pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
-                            bg = grassImage;
+                            bg = imageLoader.getTerrainImage("grass");
                         } else {
                             if (x >= jMinX && x <= jMaxX) {
                                 if (y == jMaxY + 1)
-                                    bg = borderImages.get(MapDirection.SOUTH);
+                                    bg = imageLoader.getBorderImage(MapDirection.SOUTH);
                                 else if (y == jMinY - 1)
-                                    bg = borderImages.get(MapDirection.NORTH);
+                                    bg = imageLoader.getBorderImage(MapDirection.NORTH);
                             } else if (y >= jMinY && y <= jMaxY) {
                                 if (x == jMaxX + 1)
-                                    bg = borderImages.get(MapDirection.WEST);
+                                    bg = imageLoader.getBorderImage(MapDirection.WEST);
                                 else if (x == jMinX - 1)
-                                    bg = borderImages.get(MapDirection.EAST);
+                                    bg = imageLoader.getBorderImage(MapDirection.EAST);
                             } else {
                                 if (x == jMaxX + 1 && y == jMaxY + 1)
-                                    bg = borderImages.get(MapDirection.SOUTHWEST);
+                                    bg = imageLoader.getBorderImage(MapDirection.SOUTHWEST);
                                 else if (x == jMinX - 1 && y == jMaxY + 1)
-                                    bg = borderImages.get(MapDirection.SOUTHEAST);
+                                    bg = imageLoader.getBorderImage(MapDirection.SOUTHEAST);
                                 else if (x == jMaxX + 1 && y == jMinY - 1)
-                                    bg = borderImages.get(MapDirection.NORTHWEST);
+                                    bg = imageLoader.getBorderImage(MapDirection.NORTHWEST);
                                 else if (x == jMinX - 1 && y == jMinY - 1)
-                                    bg = borderImages.get(MapDirection.NORTHEAST);
+                                    bg = imageLoader.getBorderImage(MapDirection.NORTHEAST);
                             }
                         }
                     }
@@ -256,8 +226,8 @@ public class MapRenderer {
                 }
                 gc.setFill(Color.RED);
             } else if (element instanceof Grass) {
-                if (useImages && plantImage != null) {
-                    gc.drawImage(plantImage, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                if (useImages && imageLoader.getTerrainImage("plant") != null) {
+                    gc.drawImage(imageLoader.getTerrainImage("plant"), drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                     continue;
                 } else {
                     gc.setFill(Color.DARKGREEN);
