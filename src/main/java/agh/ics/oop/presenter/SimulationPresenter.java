@@ -19,6 +19,7 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -28,6 +29,8 @@ import java.util.stream.Stream;
 public class SimulationPresenter implements MapChangeListener {
     @FXML
     private Label moveInfoLabel;
+    @FXML
+    private Pane mapContainer;
     @FXML
     private Canvas mapCanvas;
     @FXML
@@ -110,6 +113,12 @@ public class SimulationPresenter implements MapChangeListener {
         mapRenderer = new MapRenderer(mapCanvas);
 
         chartPresenter = new SimulationChartPresenter(chartContainer, metricMenuButton, statsChart);
+
+        mapCanvas.widthProperty().bind(mapContainer.widthProperty());
+        mapCanvas.heightProperty().bind(mapContainer.heightProperty());
+
+        mapCanvas.widthProperty().addListener((_, _, _) -> drawMap());
+        mapCanvas.heightProperty().addListener((_, _, _) -> drawMap());
     }
 
     public void runSimulation() {

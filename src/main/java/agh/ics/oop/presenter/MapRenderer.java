@@ -22,10 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MapRenderer {
-    private static final double CELL_WIDTH = 40.0;
-    private static final double CELL_HEIGHT = 40.0;
-
-    private static final double OFFSET = 40.0;
+    private static final double PADDING = 20.0;
 
     private final Canvas mapCanvas;
 
@@ -69,24 +66,37 @@ public class MapRenderer {
         double cols = maxX - minX + 1;
         double rows = maxY - minY + 1;
 
-        double mapWidth = cols * CELL_WIDTH + OFFSET;
-        double mapHeight = rows * CELL_HEIGHT + OFFSET;
-
-        mapCanvas.setWidth(mapWidth);
-        mapCanvas.setHeight(mapHeight);
+        double canvasWidth = mapCanvas.getWidth();
+        double canvasHeight = mapCanvas.getHeight();
 
         GraphicsContext gc = mapCanvas.getGraphicsContext2D();
+        gc.clearRect(0, 0, canvasWidth, canvasHeight);
 
-        drawBackground(gc, minX, minY, maxX, maxY, worldMap);
-        drawAxis(gc, minX, maxY, cols, rows);
-        drawObjects(gc, minX, maxY, worldMap, simulation);
+        double availableWidth = canvasWidth - 2 * PADDING;
+        double availableHeight = canvasHeight - 2 * PADDING;
+
+        if (availableWidth <= 0 || availableHeight <= 0) {
+            return;
+        }
+
+        double cellSize = Math.min(availableWidth / cols, availableHeight / rows);
+
+        double mapPixelWidth = cols * cellSize;
+        double mapPixelHeight = rows * cellSize;
+
+        double offsetX = (canvasWidth - mapPixelWidth) / 2;
+        double offsetY = (canvasHeight - mapPixelHeight) / 2;
+
+        drawBackground(gc, minX, minY, maxX, maxY, worldMap, cellSize, offsetX, offsetY);
+        drawAxis(gc, minX, maxY, cols, rows, cellSize, offsetX, offsetY);
+        drawObjects(gc, minX, maxY, worldMap, simulation, cellSize, offsetX, offsetY);
 
         if (!imagesLoaded) {
-            drawGridLines(gc, mapWidth, mapHeight, cols, rows);
+            drawGridLines(gc, mapPixelWidth, mapPixelHeight, cols, rows, cellSize, offsetX, offsetY);
         }
     }
 
-    private void drawBackground(GraphicsContext gc, double minX, double minY, double maxX, double maxY, WorldMap<WorldElement, Vector2d> worldMap) {
+    private void drawBackground(GraphicsContext gc, double minX, double minY, double maxX, double maxY, WorldMap<WorldElement, Vector2d> worldMap, double cellSize, double offsetX, double offsetY) {
         configureFont(gc, Color.BLACK);
 
         Boundary jungleBounds = null;
@@ -133,61 +143,71 @@ public class MapRenderer {
                     }
                 }
 
-                double drawX = (x - minX) * CELL_WIDTH + OFFSET;
-                double drawY = (maxY - y) * CELL_HEIGHT + OFFSET;
+                double drawX = (x - minX) * cellSize + offsetX;
+                double drawY = (maxY - y) * cellSize + offsetY;
 
                 if (imagesLoaded && bg != null) {
-                    gc.drawImage(bg, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                    gc.drawImage(bg, drawX, drawY, cellSize, cellSize);
                 } else {
                     if (jungleBounds != null && pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
                         configureFont(gc, Color.FORESTGREEN);
                     } else {
                         configureFont(gc, Color.LIGHTGREEN);
                     }
-                    gc.fillRect(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                    gc.fillRect(drawX, drawY, cellSize, cellSize);
                 }
             }
         }
     }
 
-    private void drawAxis(GraphicsContext gc, double minX, double maxY, double cols, double rows) {
-        configureFont(gc, Color.BLACK);
+    private void drawAxis(GraphicsContext gc, double minX, double maxY, double cols, double rows, double cellSize, double offsetX, double offsetY) {
+        gc.setFill(Color.BLACK);
+
+        double labelPadding = 5.0;
+
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setTextBaseline(VPos.BOTTOM);
 
         for (int i = 0; i < cols; i++) {
-            double x = OFFSET + i * CELL_WIDTH + CELL_WIDTH / 2;
-            double y = OFFSET / 2;
+            double x = offsetX + i * cellSize + cellSize / 2;
+            double y = offsetY - labelPadding;
 
             int label = (int) (minX + i);
             gc.fillText(Integer.toString(label), x, y);
         }
 
+        gc.setTextAlign(TextAlignment.RIGHT);
+        gc.setTextBaseline(VPos.CENTER);
+
         for (int i = 0; i < rows; i++) {
-            double x = OFFSET / 2;
-            double y = OFFSET + i * CELL_HEIGHT + CELL_HEIGHT / 2;
+            double x = offsetX - labelPadding;
+            double y = offsetY + i * cellSize + cellSize / 2;
 
             int label = (int) (maxY - i);
             gc.fillText(Integer.toString(label), x, y);
         }
 
-        gc.fillText("y\\x", OFFSET / 2, OFFSET / 2);
+        gc.setTextAlign(TextAlignment.RIGHT);
+        gc.setTextBaseline(VPos.BOTTOM);
+        gc.fillText("y\\x", offsetX - labelPadding, offsetY - labelPadding);
     }
 
-    private void drawGridLines(GraphicsContext gc, double width, double height, double cols, double rows) {
+    private void drawGridLines(GraphicsContext gc, double width, double height, double cols, double rows, double cellSize, double offsetX, double offsetY) {
         gc.setStroke(Color.GRAY);
         gc.setLineWidth(1.);
 
         for (int i = 0; i <= cols; i++) {
-            double x = i * CELL_WIDTH + OFFSET;
-            gc.strokeLine(x, OFFSET, x, height);
+            double x = i * cellSize + offsetX;
+            gc.strokeLine(x, offsetY, x, offsetY + height);
         }
 
         for (int i = 0; i <= rows; i++) {
-            double y = i * CELL_HEIGHT + OFFSET;
-            gc.strokeLine(OFFSET, y, width, y);
+            double y = i * cellSize + offsetY;
+            gc.strokeLine(offsetX, y, offsetX + width, y);
         }
     }
 
-    private void drawObjects(GraphicsContext gc, double minX, double maxY, WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation) {
+    private void drawObjects(GraphicsContext gc, double minX, double maxY, WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation, double cellSize, double offsetX, double offsetY) {
         configureFont(gc, Color.RED);
 
         Genotype popularGenotype = null;
@@ -206,13 +226,13 @@ public class MapRenderer {
         for (WorldElement element : elements) {
             Vector2d position = element.getPosition();
 
-            double drawX = (position.getX() - minX) * CELL_WIDTH + OFFSET;
-            double drawY = (maxY - position.getY()) * CELL_HEIGHT + OFFSET;
+            double drawX = (position.getX() - minX) * cellSize + offsetX;
+            double drawY = (maxY - position.getY()) * cellSize + offsetY;
 
             if (element instanceof Animal animal) {
                 if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
                     gc.setFill(Color.GOLD);
-                    gc.fillOval(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                    gc.fillOval(drawX, drawY, cellSize, cellSize);
                 }
 
                 if (animalEnergyBarDLCConfiguration != null) {
@@ -226,8 +246,8 @@ public class MapRenderer {
                         gc.setFill(Color.DARKGREEN);
                     }
 
-                    double barLength = CELL_WIDTH * energyBar + 1;
-                    gc.fillRect(drawX, drawY + 2, Math.min(barLength, CELL_WIDTH), 8);
+                    double barLength = cellSize * energyBar + 1;
+                    gc.fillRect(drawX, drawY + 2, Math.min(barLength, cellSize), 8);
                 }
 
                 if (imagesLoaded) {
@@ -235,7 +255,7 @@ public class MapRenderer {
                     Image sprite = imageLoader.getAnimalImage(isFast, animal.getDirection());
 
                     if (sprite != null) {
-                        gc.drawImage(sprite, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                        gc.drawImage(sprite, drawX, drawY, cellSize, cellSize);
                         continue;
                     }
                 }
@@ -244,12 +264,12 @@ public class MapRenderer {
 
             } else if (element instanceof Grass) {
                 if (imagesLoaded && imageLoader.getTerrainImage("plant") != null) {
-                    double plantWidth = CELL_WIDTH * 0.75;
-                    double plantHeight = CELL_HEIGHT * 0.75;
-                    double offsetX = (CELL_WIDTH - plantWidth) / 2;
-                    double offsetY = (CELL_HEIGHT - plantHeight) / 2;
+                    double plantWidth = cellSize * 0.75;
+                    double plantHeight = cellSize * 0.75;
+                    double plantOffsetX = (cellSize - plantWidth) / 2;
+                    double plantOffsetY = (cellSize - plantHeight) / 2;
 
-                    gc.drawImage(imageLoader.getTerrainImage("plant"), drawX + offsetX, drawY + offsetY, plantWidth, plantHeight);
+                    gc.drawImage(imageLoader.getTerrainImage("plant"), drawX + plantOffsetX, drawY + plantOffsetY, plantWidth, plantHeight);
                     continue;
                 } else {
                     gc.setFill(Color.DARKGREEN);
@@ -258,7 +278,7 @@ public class MapRenderer {
                 gc.setFill(Color.BLUE);
             }
 
-            gc.fillText(element.toString(), drawX + CELL_WIDTH / 2, drawY + CELL_HEIGHT / 2);
+            gc.fillText(element.toString(), drawX + cellSize / 2, drawY + cellSize / 2);
         }
     }
 

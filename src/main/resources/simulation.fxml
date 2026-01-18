@@ -17,9 +17,9 @@
     </top>
 
     <center>
-        <VBox alignment="CENTER" style="-fx-background-color: lightgrey">
+        <Pane fx:id="mapContainer" style="-fx-background-color: lightgrey">
             <Canvas fx:id="mapCanvas" width="500" height="500"/>
-        </VBox>
+        </Pane>
     </center>
 
     <bottom>
