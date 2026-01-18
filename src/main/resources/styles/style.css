@@ -5,7 +5,7 @@
 
 .main-container {
     -fx-background-color: white;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.1), 10, 0, 0, 0);
     -fx-padding: 30;
     -fx-background-radius: 5;
 }
@@ -37,6 +37,11 @@
     -fx-border-radius: 4;
 }
 
+.text-field-error {
+    -fx-border-color: #cd4032;
+    -fx-border-width: 1.4;
+}
+
 .action-button {
     -fx-background-color: #2ecc71;
     -fx-text-fill: white;
@@ -53,6 +58,12 @@
 
 .action-button:pressed {
     -fx-background-color: #219150;
+}
+
+.action-button:disabled {
+    -fx-opacity: 0.6;
+    -fx-cursor: default;
+    -fx-background-color: #abafb3;
 }
 
 .dlc-section {

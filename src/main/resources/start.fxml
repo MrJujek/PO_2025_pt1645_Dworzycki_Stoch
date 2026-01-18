@@ -140,7 +140,8 @@
 
         <Separator prefWidth="200.0"/>
 
-        <Button text="Rozpocznij Symulację" onAction="#onSimulationStartClicked" styleClass="action-button"
+        <Button fx:id="startButton" text="Rozpocznij Symulację" onAction="#onSimulationStartClicked"
+                styleClass="action-button"
                 maxWidth="300"/>
 
     </VBox>

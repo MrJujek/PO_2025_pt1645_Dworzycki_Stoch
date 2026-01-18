@@ -6,6 +6,8 @@ import agh.ics.oop.model.map.ClassicMap;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
@@ -62,6 +64,37 @@ public class StartPresenter {
     private CheckBox CSVExportDLC;
     @FXML
     private CheckBox ChartsDLC;
+    @FXML
+    private Button startButton;
+
+    @FXML
+    public void initialize() {
+        ConfigurationValidator validator = new ConfigurationValidator(startButton);
+
+        validator.addIntConstraint(mapWidth, 5, 200);
+        validator.addIntConstraint(mapHeight, 5, 200);
+        validator.addIntConstraint(initialEnergy, 0, 10000);
+        validator.addIntConstraint(dailyEnergyCost, 0, 1000);
+        validator.addIntConstraint(dailyPlantGrowth, 0, 1000);
+        validator.addIntConstraint(plantCount, 0, 10000);
+        validator.addIntConstraint(animalCount, 0, 10000);
+        validator.addIntConstraint(genomeLength, 1, 100);
+        validator.addIntConstraint(simulationSpan, 1, 100000);
+        validator.addIntConstraint(eatenEnergy, 0, 1000);
+        validator.addIntConstraint(minBreedingEnergy, 0, 10000);
+        validator.addIntConstraint(breedingCost, 0, 10000);
+        validator.addIntConstraint(minMutations, 0, 100);
+        validator.addIntConstraint(maxMutations, 0, 100);
+        validator.addIntConstraint(jungleSpawnProbability, 0, 100);
+
+        validator.addConditionalIntConstraint(energyThreshold, 0, 10000, FastAnimalsDLC::isSelected);
+        validator.addConditionalIntConstraint(AdditionalMoveChance, 0, 100, FastAnimalsDLC::isSelected);
+        validator.addConditionalIntConstraint(maximumAdditionalMoves, 0, 100, FastAnimalsDLC::isSelected);
+
+        FastAnimalsDLC.selectedProperty().addListener(((_, _, _) -> validator.validate()));
+
+        validator.validate();
+    }
 
     @FXML
     private void onSimulationStartClicked() {
@@ -114,11 +147,12 @@ public class StartPresenter {
 
             startSimulationWindow(map, configuration, DLCConfigurations);
 
-        } catch (IllegalArgumentException e) {
-            System.err.println("Error parsing configuration: " + e.getMessage());
-
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IllegalArgumentException | IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Configuration Error");
+            alert.setHeaderText("Invalid input data");
+            alert.setContentText("Please check the correctness of the input data:\n" + e.getMessage());
+            alert.showAndWait();
         }
     }
 
@@ -150,7 +184,7 @@ public class StartPresenter {
         configureStage(stage, viewRoot);
         stage.show();
 
-        stage.setOnCloseRequest(event -> presenter.stopSimulation());
+        stage.setOnCloseRequest(_ -> presenter.stopSimulation());
 
         presenter.runSimulation();
     }
