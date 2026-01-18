@@ -108,7 +108,6 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     public void initialize() {
         mapRenderer = new MapRenderer(mapCanvas);
-        mapRenderer.initialize();
 
         chartPresenter = new SimulationChartPresenter(chartContainer, metricMenuButton, statsChart);
     }

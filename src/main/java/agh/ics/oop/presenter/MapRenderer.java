@@ -3,10 +3,7 @@ package agh.ics.oop.presenter;
 import agh.ics.oop.model.config.AnimalEnergyBarDLCConfiguration;
 import agh.ics.oop.model.config.GraphicsDLCConfiguration;
 import agh.ics.oop.model.config.SimulationConfiguration;
-import agh.ics.oop.model.elements.Animal;
-import agh.ics.oop.model.elements.Genotype;
-import agh.ics.oop.model.elements.Grass;
-import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.elements.*;
 import agh.ics.oop.model.enums.MapDirection;
 import agh.ics.oop.model.map.Boundary;
 import agh.ics.oop.model.map.ClassicMap;
@@ -21,9 +18,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MapRenderer {
     private static final double CELL_WIDTH = 40.0;
@@ -33,15 +29,12 @@ public class MapRenderer {
 
     private final Canvas mapCanvas;
 
-    private final Map<MapDirection, Image> borderImages = new HashMap<>();
-
-    private Image grassImage;
-    private Image steppeImage;
-    private Image plantImage;
+    private final MapImageLoader imageLoader = new MapImageLoader();
 
     private SimulationConfiguration configuration;
     private AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration;
-    private GraphicsDLCConfiguration graphicsDLCConfiguration;
+
+    private boolean imagesLoaded = false;
 
     public MapRenderer(Canvas mapCanvas) {
         this.mapCanvas = mapCanvas;
@@ -52,45 +45,20 @@ public class MapRenderer {
     }
 
     public void setGraphicsDLCConfiguration(GraphicsDLCConfiguration graphicsDLCConfiguration) {
-        this.graphicsDLCConfiguration = graphicsDLCConfiguration;
+        if (graphicsDLCConfiguration != null && !imagesLoaded) {
+            imageLoader.initialize();
+            imagesLoaded = true;
+        }
     }
 
     public void setAnimalEnergyBarDLCConfiguration(AnimalEnergyBarDLCConfiguration animalEnergyBarDLCConfiguration) {
         this.animalEnergyBarDLCConfiguration = animalEnergyBarDLCConfiguration;
     }
 
-    public void initialize() {
-        try {
-            grassImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/grass.png")));
-            steppeImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/steppe.png")));
-            plantImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/plant.png")));
-
-            for (MapDirection direction : MapDirection.values()) {
-                String filename = switch (direction) {
-                    case MapDirection.NORTH -> "border_n.png";
-                    case MapDirection.NORTHEAST -> "border_ne.png";
-                    case MapDirection.EAST -> "border_e.png";
-                    case MapDirection.SOUTHEAST -> "border_se.png";
-                    case MapDirection.SOUTH -> "border_s.png";
-                    case MapDirection.SOUTHWEST -> "border_sw.png";
-                    case MapDirection.WEST -> "border_w.png";
-                    case MapDirection.NORTHWEST -> "border_nw.png";
-                };
-
-                borderImages.put(direction, new Image(Objects.requireNonNull(getClass().getResourceAsStream("/textures/tilesets/" + filename))));
-            }
-        } catch (Exception e) {
-            System.err.println("Failed to load images: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
     public void render(WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation) {
         if (worldMap == null) {
             return;
         }
-
-        boolean useImages = graphicsDLCConfiguration != null;
 
         Boundary bounds = worldMap.getCurrentBounds();
         double minX = bounds.lowerLeft().getX();
@@ -113,7 +81,7 @@ public class MapRenderer {
         drawAxis(gc, minX, maxY, cols, rows);
         drawObjects(gc, minX, maxY, worldMap, simulation);
 
-        if (!useImages) {
+        if (!imagesLoaded) {
             drawGridLines(gc, mapWidth, mapHeight, cols, rows);
         }
     }
@@ -134,34 +102,32 @@ public class MapRenderer {
         for (int x = (int) minX; x <= maxX; x++) {
             for (int y = (int) minY; y <= maxY; y++) {
                 Vector2d pos = new Vector2d(x, y);
-                Image bg = steppeImage;
+                Image bg = imageLoader.getTerrainImage("steppe");
 
-                boolean useImages = graphicsDLCConfiguration != null;
-
-                if (useImages) {
+                if (imagesLoaded) {
                     if (jungleBounds != null) {
                         if (pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
-                            bg = grassImage;
+                            bg = imageLoader.getTerrainImage("grass");
                         } else {
                             if (x >= jMinX && x <= jMaxX) {
                                 if (y == jMaxY + 1)
-                                    bg = borderImages.get(MapDirection.SOUTH);
+                                    bg = imageLoader.getBorderImage(MapDirection.SOUTH);
                                 else if (y == jMinY - 1)
-                                    bg = borderImages.get(MapDirection.NORTH);
+                                    bg = imageLoader.getBorderImage(MapDirection.NORTH);
                             } else if (y >= jMinY && y <= jMaxY) {
                                 if (x == jMaxX + 1)
-                                    bg = borderImages.get(MapDirection.WEST);
+                                    bg = imageLoader.getBorderImage(MapDirection.WEST);
                                 else if (x == jMinX - 1)
-                                    bg = borderImages.get(MapDirection.EAST);
+                                    bg = imageLoader.getBorderImage(MapDirection.EAST);
                             } else {
                                 if (x == jMaxX + 1 && y == jMaxY + 1)
-                                    bg = borderImages.get(MapDirection.SOUTHWEST);
+                                    bg = imageLoader.getBorderImage(MapDirection.SOUTHWEST);
                                 else if (x == jMinX - 1 && y == jMaxY + 1)
-                                    bg = borderImages.get(MapDirection.SOUTHEAST);
+                                    bg = imageLoader.getBorderImage(MapDirection.SOUTHEAST);
                                 else if (x == jMaxX + 1 && y == jMinY - 1)
-                                    bg = borderImages.get(MapDirection.NORTHWEST);
+                                    bg = imageLoader.getBorderImage(MapDirection.NORTHWEST);
                                 else if (x == jMinX - 1 && y == jMinY - 1)
-                                    bg = borderImages.get(MapDirection.NORTHEAST);
+                                    bg = imageLoader.getBorderImage(MapDirection.NORTHEAST);
                             }
                         }
                     }
@@ -170,7 +136,7 @@ public class MapRenderer {
                 double drawX = (x - minX) * CELL_WIDTH + OFFSET;
                 double drawY = (maxY - y) * CELL_HEIGHT + OFFSET;
 
-                if (useImages && bg != null) {
+                if (imagesLoaded && bg != null) {
                     gc.drawImage(bg, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                 } else {
                     if (jungleBounds != null && pos.follows(jungleBounds.lowerLeft()) && pos.precedes(jungleBounds.upperRight())) {
@@ -229,9 +195,15 @@ public class MapRenderer {
             popularGenotype = simulation.getMostPopularGenotype();
         }
 
-        boolean useImages = graphicsDLCConfiguration != null;
+        List<WorldElement> elements = new ArrayList<>(worldMap.getElements());
 
-        for (WorldElement element : worldMap.getElements()) {
+        elements.sort((e1, e2) -> {
+            int p1 = e1 instanceof Grass ? 1 : (e1 instanceof Animal ? 3 : 2);
+            int p2 = e2 instanceof Grass ? 1 : (e2 instanceof Animal ? 3 : 2);
+            return Integer.compare(p1, p2);
+        });
+
+        for (WorldElement element : elements) {
             Vector2d position = element.getPosition();
 
             double drawX = (position.getX() - minX) * CELL_WIDTH + OFFSET;
@@ -242,8 +214,10 @@ public class MapRenderer {
                     gc.setFill(Color.GOLD);
                     gc.fillOval(drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
                 }
+
                 if (animalEnergyBarDLCConfiguration != null) {
                     double energyBar = ((float) animal.getEnergy() / configuration.initialEnergy());
+
                     if (energyBar <= 0.1) {
                         gc.setFill(Color.RED);
                     } else if (energyBar <= 0.5) {
@@ -251,13 +225,31 @@ public class MapRenderer {
                     } else if (energyBar <= 1) {
                         gc.setFill(Color.DARKGREEN);
                     }
+
                     double barLength = CELL_WIDTH * energyBar + 1;
                     gc.fillRect(drawX, drawY + 2, Math.min(barLength, CELL_WIDTH), 8);
                 }
+
+                if (imagesLoaded) {
+                    boolean isFast = animal instanceof FastAnimal;
+                    Image sprite = imageLoader.getAnimalImage(isFast, animal.getDirection());
+
+                    if (sprite != null) {
+                        gc.drawImage(sprite, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                        continue;
+                    }
+                }
+
                 gc.setFill(Color.RED);
+
             } else if (element instanceof Grass) {
-                if (useImages && plantImage != null) {
-                    gc.drawImage(plantImage, drawX, drawY, CELL_WIDTH, CELL_HEIGHT);
+                if (imagesLoaded && imageLoader.getTerrainImage("plant") != null) {
+                    double plantWidth = CELL_WIDTH * 0.75;
+                    double plantHeight = CELL_HEIGHT * 0.75;
+                    double offsetX = (CELL_WIDTH - plantWidth) / 2;
+                    double offsetY = (CELL_HEIGHT - plantHeight) / 2;
+
+                    gc.drawImage(imageLoader.getTerrainImage("plant"), drawX + offsetX, drawY + offsetY, plantWidth, plantHeight);
                     continue;
                 } else {
                     gc.setFill(Color.DARKGREEN);
@@ -276,5 +268,4 @@ public class MapRenderer {
         gc.setFont(new Font("Monospaced", 16));
         gc.setFill(color);
     }
-
 }
