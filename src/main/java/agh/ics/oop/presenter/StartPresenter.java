@@ -6,6 +6,7 @@ import agh.ics.oop.model.map.ClassicMap;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
@@ -146,11 +147,12 @@ public class StartPresenter {
 
             startSimulationWindow(map, configuration, DLCConfigurations);
 
-        } catch (IllegalArgumentException e) {
-            System.err.println("Error parsing configuration: " + e.getMessage());
-
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IllegalArgumentException | IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Configuration Error");
+            alert.setHeaderText("Invalid input data");
+            alert.setContentText("Please check the correctness of the input data:\n" + e.getMessage());
+            alert.showAndWait();
         }
     }
 
