@@ -18,7 +18,11 @@ class AnimalBoundaryTest {
         // Given
         ClassicMap map = new ClassicMap(10, 10, 0, 0);
         Vector2d startPos = new Vector2d(10, 5);
-        Animal animal = new Animal(MapDirection.EAST, startPos, new Genotype(List.of(0)));
+        Animal animal = new Animal.Spawner()
+                .setDirection(MapDirection.EAST)
+                .setPosition(startPos)
+                .setGenotype(new Genotype(List.of(0)))
+                .spawn();
 
         // When
         animal.move(map);
@@ -33,7 +37,11 @@ class AnimalBoundaryTest {
         // Given
         ClassicMap map = new ClassicMap(10, 10, 0, 0);
         Vector2d startPos = new Vector2d(0, 5);
-        Animal animal = new Animal(MapDirection.WEST, startPos, new Genotype(List.of(0)));
+        Animal animal = new Animal.Spawner()
+                .setDirection(MapDirection.WEST)
+                .setPosition(startPos)
+                .setGenotype(new Genotype(List.of(0)))
+                .spawn();
 
         // When
         animal.move(map);
@@ -48,7 +56,11 @@ class AnimalBoundaryTest {
         // Given
         ClassicMap map = new ClassicMap(10, 10, 0, 0);
         Vector2d startPos = new Vector2d(5, 10);
-        Animal animal = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0)));
+        Animal animal = new Animal.Spawner()
+                .setDirection(MapDirection.NORTH)
+                .setPosition(startPos)
+                .setGenotype(new Genotype(List.of(0)))
+                .spawn();
 
         // When
         animal.move(map);
@@ -63,7 +75,11 @@ class AnimalBoundaryTest {
         // Given
         ClassicMap map = new ClassicMap(10, 10, 0, 0);
         Vector2d startPos = new Vector2d(5, 0);
-        Animal animal = new Animal(MapDirection.SOUTH, startPos, new Genotype(List.of(0)));
+        Animal animal = new Animal.Spawner()
+                .setDirection(MapDirection.SOUTH)
+                .setPosition(startPos)
+                .setGenotype(new Genotype(List.of(0)))
+                .spawn();
 
         // When
         animal.move(map);

@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 class SimulationEngineTest {
 
-    private SimulationConfiguration createConfig(int days) {
+    private SimulationConfiguration createConfig() {
         return new SimulationConfiguration(
                 10, 10,
                 10,
@@ -25,7 +25,7 @@ class SimulationEngineTest {
                 0,
                 0,
                 5,
-                days,
+                2,
                 1,
                 5,
                 2,
@@ -45,10 +45,10 @@ class SimulationEngineTest {
         for (int i = 0; i < simulationCount; i++) {
             AbstractWorldMap map = new ClassicMap(10, 10, 0, 0.8);
 
-            map.addObserver(((worldMap, message) -> totalUpdates.incrementAndGet()));
+            map.addObserver(((_, _) -> totalUpdates.incrementAndGet()));
 
-            List<WorldElement> animals = List.of(new Animal());
-            simulations.add(new Simulation<>(map, animals, createConfig(2)));
+            List<WorldElement> animals = List.of(new Animal.Spawner().spawn());
+            simulations.add(new Simulation<>(map, animals, createConfig()));
         }
 
         // then
