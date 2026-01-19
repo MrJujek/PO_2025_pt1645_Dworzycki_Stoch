@@ -235,11 +235,15 @@ public class SimulationPresenter implements MapChangeListener {
         List<Animal> filteredAnimals = objects.stream().filter(element -> element instanceof Animal)
                 .map(e -> (Animal) e)
                 .sorted(new AnimalComparator().reversed()).toList();
+
         if (!filteredAnimals.isEmpty()) {
             selectedAnimal = filteredAnimals.getFirst();
         } else {
             selectedAnimal = null;
         }
+
+        drawMap();
+        updateStats();
     }
 
     @FXML
@@ -313,6 +317,7 @@ public class SimulationPresenter implements MapChangeListener {
             if (selectedAnimal.isDead() && Objects.equals(animalDiedAtLabel.getText(), "-")) {
                 animalDiedAtLabel.setText(String.valueOf(simulation.getCurrentDay()));
             }
+
         } else {
             animalAgeLabel.setText("");
             animalEnergyLabel.setText("");
@@ -320,6 +325,7 @@ public class SimulationPresenter implements MapChangeListener {
             animalChildCountLabel.setText("");
             animalDescendantsCountLabel.setText("");
             animalPlantsEatenLabel.setText("");
+            animalActiveGenLabel.setText("");
             animalDiedAtLabel.setText("-");
         }
     }
