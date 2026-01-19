@@ -10,57 +10,18 @@ public class Animal implements WorldElement {
     final protected Genotype genotype;
     protected MapDirection direction;
     protected Vector2d position;
-    protected int energy = 10;
+    protected int energy;
+    protected int dailyEnergyCost;
+
     protected int children = 0;
-
     protected int age = 0;
-    protected int dailyEnergyCost = 1;
 
-    public Animal() {
-        this.direction = MapDirection.NORTH;
-        this.position = new Vector2d(2, 2);
-        this.genotype = new Genotype(8);
-    }
-
-    public Animal(Vector2d position) {
-        this.direction = MapDirection.NORTH;
-        this.position = position;
-        this.genotype = new Genotype(8);
-    }
-
-    public Animal(Vector2d position, Genotype genotype) {
-        this.direction = MapDirection.NORTH;
-        this.position = position;
-        this.genotype = genotype;
-    }
-
-    public Animal(Vector2d position, Genotype genotype, int energy) {
-        this.direction = MapDirection.NORTH;
-        this.position = position;
-        this.genotype = genotype;
-        this.energy = energy;
-    }
-
-    public Animal(Vector2d position, Genotype genotype, int energy, int dailyEnergyCost) {
-        this.direction = MapDirection.NORTH;
-        this.position = position;
-        this.genotype = genotype;
-        this.energy = energy;
-        this.dailyEnergyCost = dailyEnergyCost;
-    }
-
-    public Animal(MapDirection direction, Vector2d position, Genotype genotype) {
-        this.direction = direction;
-        this.position = position;
-        this.genotype = genotype;
-    }
-
-    public Animal(MapDirection direction, Vector2d position, Genotype genotype, int energy, int dailyEnergyCost) {
-        this.direction = direction;
-        this.position = position;
-        this.genotype = genotype;
-        this.energy = energy;
-        this.dailyEnergyCost = dailyEnergyCost;
+    public Animal(Spawner spawner) {
+        this.direction = spawner.direction;
+        this.position = spawner.position;
+        this.genotype = spawner.genotype;
+        this.energy = spawner.energy;
+        this.dailyEnergyCost = spawner.dailyEnergyCost;
     }
 
     @Override
@@ -150,5 +111,49 @@ public class Animal implements WorldElement {
 
     public boolean canBreed(int minBreedingEnergy) {
         return this.energy >= minBreedingEnergy;
+    }
+
+    public static class Spawner {
+        protected Genotype genotype = new Genotype(8);
+        protected MapDirection direction = MapDirection.NORTH;
+        protected Vector2d position = new Vector2d(2, 2);
+        protected int energy = 10;
+        protected int dailyEnergyCost = 1;
+
+        public Spawner() {
+        }
+
+        public Spawner setGenotype(Genotype genotype) {
+            this.genotype = genotype;
+            return this;
+        }
+
+        public Spawner setDirection(MapDirection direction) {
+            this.direction = direction;
+            return this;
+        }
+
+        public Spawner setPosition(Vector2d position) {
+            this.position = position;
+            return this;
+        }
+
+        public Spawner setEnergy(int energy) {
+            this.energy = energy;
+            return this;
+        }
+
+        public Spawner setDailyEnergyCost(int dailyEnergyCost) {
+            this.dailyEnergyCost = dailyEnergyCost;
+            return this;
+        }
+
+        public Animal spawn() {
+            if (dailyEnergyCost < 0 || energy <= 0) {
+                throw new IllegalStateException("Error: Energy cannot be negative!");
+            }
+
+            return new Animal(this);
+        }
     }
 }
