@@ -106,7 +106,7 @@ class FastAnimalTest {
         int dailyEnergyCost = 1;
         int energyThreshold = 5;
         float additionalMoveChance = 1.0f;
-        int maxAdditionalMoves = 0;
+        int maxAdditionalMoves = 1;
         Animal animal = new FastAnimal.Spawner()
                 .setEnergyThreshold(energyThreshold)
                 .setAdditionalMoveChance(additionalMoveChance)
