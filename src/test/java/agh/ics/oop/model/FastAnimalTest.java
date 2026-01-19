@@ -24,11 +24,20 @@ class FastAnimalTest {
         int maxAdditionalMoves = 2;
 
         // When
-        FastAnimal animal = new FastAnimal(position, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
+        Animal animal = new FastAnimal.Spawner()
+                .setEnergyThreshold(energyThreshold)
+                .setAdditionalMoveChance(additionalMoveChance)
+                .setMaximumAdditionalMoves(maxAdditionalMoves)
+                .setPosition(position)
+                .setDailyEnergyCost(dailyEnergyCost)
+                .setEnergy(energy)
+                .setGenotype(genotype)
+                .spawn();
 
         // Then
         Assertions.assertEquals(position, animal.getPosition());
         Assertions.assertEquals(energy, animal.getEnergy());
+        Assertions.assertInstanceOf(FastAnimal.class, animal);
     }
 
     @Test
@@ -41,7 +50,14 @@ class FastAnimalTest {
         int energyThreshold = 5;
         float additionalMoveChance = 0.0f;
         int maxAdditionalMoves = 5;
-        FastAnimal animal = new FastAnimal(position, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
+        Animal animal = new FastAnimal.Spawner()
+                .setEnergyThreshold(energyThreshold)
+                .setAdditionalMoveChance(additionalMoveChance)
+                .setMaximumAdditionalMoves(maxAdditionalMoves)
+                .setPosition(position)
+                .setEnergy(energy)
+                .setGenotype(genotype)
+                .spawn();
         MockMap map = new MockMap(new Boundary(new Vector2d(0, 0), new Vector2d(10, 10)));
 
         // When
@@ -63,7 +79,14 @@ class FastAnimalTest {
         float additionalMoveChance = 1.0f;
         int maxAdditionalMoves = 5;
 
-        FastAnimal animal = new FastAnimal(position, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
+        Animal animal = new FastAnimal.Spawner()
+                .setEnergyThreshold(energyThreshold)
+                .setAdditionalMoveChance(additionalMoveChance)
+                .setMaximumAdditionalMoves(maxAdditionalMoves)
+                .setPosition(position)
+                .setEnergy(energy)
+                .setGenotype(genotype)
+                .spawn();
         MockMap map = new MockMap(new Boundary(new Vector2d(0, 0), new Vector2d(10, 10)));
 
         // When
@@ -84,7 +107,15 @@ class FastAnimalTest {
         int energyThreshold = 5;
         float additionalMoveChance = 1.0f;
         int maxAdditionalMoves = 0;
-        FastAnimal animal = new FastAnimal(position, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
+        Animal animal = new FastAnimal.Spawner()
+                .setEnergyThreshold(energyThreshold)
+                .setAdditionalMoveChance(additionalMoveChance)
+                .setMaximumAdditionalMoves(maxAdditionalMoves)
+                .setPosition(position)
+                .setDailyEnergyCost(dailyEnergyCost)
+                .setEnergy(energy)
+                .setGenotype(genotype)
+                .spawn();
         MockMap map = new MockMap(new Boundary(new Vector2d(0, 0), new Vector2d(10, 10)));
 
         // When
@@ -105,7 +136,15 @@ class FastAnimalTest {
         float additionalMoveChance = 1.0f;
         int maxAdditionalMoves = 3;
 
-        FastAnimal animal = new FastAnimal(startPos, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
+        Animal animal = new FastAnimal.Spawner()
+                .setEnergyThreshold(energyThreshold)
+                .setAdditionalMoveChance(additionalMoveChance)
+                .setMaximumAdditionalMoves(maxAdditionalMoves)
+                .setDailyEnergyCost(dailyEnergyCost)
+                .setPosition(startPos)
+                .setEnergy(energy)
+                .setGenotype(genotype)
+                .spawn();
         MockMap map = new MockMap(new Boundary(new Vector2d(0, 0), new Vector2d(10, 10)));
 
         Grass grass1 = new Grass(new Vector2d(2, 3));
@@ -136,7 +175,14 @@ class FastAnimalTest {
         float additionalMoveChance = 1.0f;
         int maxAdditionalMoves = 5;
 
-        FastAnimal animal = new FastAnimal(startPos, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
+        Animal animal = new FastAnimal.Spawner()
+                .setEnergyThreshold(energyThreshold)
+                .setAdditionalMoveChance(additionalMoveChance)
+                .setMaximumAdditionalMoves(maxAdditionalMoves)
+                .setPosition(startPos)
+                .setEnergy(energy)
+                .setGenotype(genotype)
+                .spawn();
         MockMap map = new MockMap(new Boundary(new Vector2d(0, 0), new Vector2d(10, 10)));
 
         Animal obstacle = new Animal.Spawner().setPosition(new Vector2d(2, 4)).spawn();

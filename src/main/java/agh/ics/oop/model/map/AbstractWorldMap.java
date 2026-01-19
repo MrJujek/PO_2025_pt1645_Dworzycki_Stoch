@@ -1,6 +1,7 @@
 package agh.ics.oop.model.map;
 
 import agh.ics.oop.model.elements.Animal;
+import agh.ics.oop.model.elements.FastAnimal;
 import agh.ics.oop.model.elements.Genotype;
 import agh.ics.oop.model.elements.WorldElement;
 import agh.ics.oop.model.enums.MapDirection;
@@ -165,14 +166,26 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
 
                 int mutations = minMutations + random.nextInt(maxMutations - minMutations + 1);
                 Genotype childGenotype = new Genotype(parent1.getGenotype(), parent2.getGenotype(), parent1.getEnergy(), parent2.getEnergy(), mutations);
+                Animal child = switch (parent1) {
+                    case FastAnimal _ -> new FastAnimal.Spawner()
+                            .setMaximumAdditionalMoves(((FastAnimal) parent1).getMaximumAdditionalMoves())
+                            .setEnergyThreshold(((FastAnimal) parent1).getEnergyThreshold())
+                            .setAdditionalMoveChance(((FastAnimal) parent1).getAdditionalMoveChance())
+                            .setPosition(parent1.getPosition())
+                            .setGenotype(childGenotype)
+                            .setEnergy(childEnergy)
+                            .setDailyEnergyCost(parent1.getDailyEnergyCost())
+                            .setParents(parent1, parent2)
+                            .spawn();
+                    default -> new Animal.Spawner()
+                            .setPosition(parent1.getPosition())
+                            .setGenotype(childGenotype)
+                            .setEnergy(childEnergy)
+                            .setDailyEnergyCost(parent1.getDailyEnergyCost())
+                            .setParents(parent1, parent2)
+                            .spawn();
+                };
 
-                Animal child = new Animal.Spawner()
-                        .setPosition(parent1.getPosition())
-                        .setGenotype(childGenotype)
-                        .setEnergy(childEnergy)
-                        .setDailyEnergyCost(parent1.getDailyEnergyCost())
-                        .setParents(parent1, parent2)
-                        .spawn();
 
                 children.add(child);
 

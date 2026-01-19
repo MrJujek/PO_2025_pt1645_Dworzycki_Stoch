@@ -2,7 +2,7 @@ package agh.ics.oop.model.config;
 
 public record FastAnimalsDLCConfiguration(
         int energyThreshold,
-        double AdditionalMoveChance,
+        double additionalMoveChance,
         int maximumAdditionalMoves
 ) implements DLCConfiguration {
 }

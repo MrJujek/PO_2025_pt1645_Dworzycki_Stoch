@@ -9,19 +9,26 @@ import java.util.List;
 
 public class FastAnimal extends Animal {
     private final int energyThreshold;
-    private final double AdditionalMoveChance;
+    private final double additionalMoveChance;
     private final int maximumAdditionalMoves;
 
-    public FastAnimal(Vector2d position, Genotype genotype, int energy, int dailyEnergyCost, int energyThreshold, double AdditionalMoveChance, int maximumAdditionalMoves) {
-        this.maximumAdditionalMoves = maximumAdditionalMoves + 1;
-        this.AdditionalMoveChance = AdditionalMoveChance;
-        this.energyThreshold = energyThreshold;
+    public int getEnergyThreshold() {
+        return this.energyThreshold;
+    }
 
-        super(new Spawner()
-                .setPosition(position)
-                .setGenotype(genotype)
-                .setEnergy(energy)
-                .setDailyEnergyCost(dailyEnergyCost));
+    public double getAdditionalMoveChance() {
+        return this.additionalMoveChance;
+    }
+
+    public int getMaximumAdditionalMoves() {
+        return this.maximumAdditionalMoves;
+    }
+
+    public FastAnimal(Spawner spawner) {
+        super(spawner);
+        this.energyThreshold = spawner.energyThreshold;
+        this.additionalMoveChance = spawner.additionalMoveChance;
+        this.maximumAdditionalMoves = spawner.maximumAdditionalMoves;
     }
 
     @Override
@@ -66,12 +73,38 @@ public class FastAnimal extends Animal {
                     }
                     this.position = nextPos;
                 }
-                if (Math.random() > this.AdditionalMoveChance) {
+                if (Math.random() > this.additionalMoveChance) {
                     break;
                 }
             }
         }
 
         this.energy -= this.dailyEnergyCost;
+    }
+
+    public static class Spawner extends Animal.Spawner {
+        private int energyThreshold = 50;
+        private double additionalMoveChance = 0.5;
+        private int maximumAdditionalMoves = 3;
+
+        public Spawner setEnergyThreshold(int energyThreshold) {
+            this.energyThreshold = energyThreshold;
+            return this;
+        }
+
+        public Spawner setAdditionalMoveChance(double chance) {
+            this.additionalMoveChance = chance;
+            return this;
+        }
+
+        public Spawner setMaximumAdditionalMoves(int max) {
+            this.maximumAdditionalMoves = max;
+            return this;
+        }
+
+        @Override
+        public FastAnimal spawn() {
+            return new FastAnimal(this);
+        }
     }
 }

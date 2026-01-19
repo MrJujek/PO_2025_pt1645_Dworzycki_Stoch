@@ -223,7 +223,7 @@ public class StartPresenter {
                 maxMutations.setText(String.valueOf(simulationConfiguration.maxMutations()));
                 FastAnimalsDLCConfiguration fastAnimalsDLCConfiguration = config.fastAnimalsDLCConfiguration();
                 energyThreshold.setText(String.valueOf(fastAnimalsDLCConfiguration.energyThreshold()));
-                AdditionalMoveChance.setText(String.valueOf(fastAnimalsDLCConfiguration.AdditionalMoveChance() * 100));
+                AdditionalMoveChance.setText(String.valueOf(fastAnimalsDLCConfiguration.additionalMoveChance() * 100));
                 maximumAdditionalMoves.setText(String.valueOf(fastAnimalsDLCConfiguration.maximumAdditionalMoves()));
 
 
