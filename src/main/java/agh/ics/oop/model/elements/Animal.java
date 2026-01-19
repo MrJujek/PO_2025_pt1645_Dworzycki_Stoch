@@ -78,6 +78,10 @@ public class Animal implements WorldElement {
         return this.genotype;
     }
 
+    public int getDailyEnergyCost() {
+        return this.dailyEnergyCost;
+    }
+
     public void move(MoveValidator<Vector2d> validator) {
         int nextGene = this.genotype.getNextGene();
         for (int i = 0; i < nextGene; i++) {

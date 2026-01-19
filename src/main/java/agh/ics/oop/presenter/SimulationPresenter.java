@@ -132,8 +132,16 @@ public class SimulationPresenter implements MapChangeListener {
             animals = Stream.generate(() -> {
                 Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
                 Genotype genotype = new Genotype(configuration.genomeLength());
-                return new Animal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost());
+                
+                return new Animal.Spawner()
+                        .setPosition(position)
+                        .setGenotype(genotype)
+                        .setEnergy(configuration.initialEnergy())
+                        .setDailyEnergyCost(configuration.dailyEnergyCost())
+                        .spawn();
+
             }).limit(configuration.animalCount()).collect(Collectors.toList());
+
         } else {
             animals = Stream.generate(() -> {
                 Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
@@ -141,6 +149,7 @@ public class SimulationPresenter implements MapChangeListener {
                 return new FastAnimal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost(), fastDLCConfiguration.energyThreshold(), fastDLCConfiguration.AdditionalMoveChance(), fastDLCConfiguration.maximumAdditionalMoves());
             }).limit(configuration.animalCount()).collect(Collectors.toList());
         }
+
         simulation = new Simulation<>(worldMap, animals, configuration);
 
         if (CSVExportDLCConfig != null) {
