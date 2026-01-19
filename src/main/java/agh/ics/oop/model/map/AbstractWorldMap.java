@@ -166,7 +166,14 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                 int mutations = minMutations + random.nextInt(maxMutations - minMutations + 1);
                 Genotype childGenotype = new Genotype(parent1.getGenotype(), parent2.getGenotype(), parent1.getEnergy(), parent2.getEnergy(), mutations);
 
-                Animal child = new Animal(parent1.getPosition(), childGenotype, childEnergy);
+                Animal child = new Animal.Spawner()
+                        .setPosition(parent1.getPosition())
+                        .setGenotype(childGenotype)
+                        .setEnergy(childEnergy)
+                        .setDailyEnergyCost(parent1.getDailyEnergyCost())
+                        .setParents(parent1, parent2)
+                        .spawn();
+
                 children.add(child);
 
                 parent1.incrementChildren();

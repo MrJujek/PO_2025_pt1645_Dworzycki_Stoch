@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AnimalDeathTest {
 
-    private SimulationConfiguration createConfig(int days) {
+    private SimulationConfiguration createConfig() {
         return new SimulationConfiguration(
                 10, 10,
                 10,
@@ -25,7 +25,7 @@ class AnimalDeathTest {
                 0,
                 0,
                 5,
-                days,
+                2,
                 1,
                 5,
                 2,
@@ -38,9 +38,14 @@ class AnimalDeathTest {
     void animalShouldDieWhenEnergyIsDepleted() {
         // Given
         ClassicMap map = new ClassicMap(10, 10, 0, 0);
-        Animal animal = new Animal(new Vector2d(2, 2), new Genotype(List.of(0)), 1, 1);
+        Animal animal = new Animal.Spawner()
+                .setPosition(new Vector2d(2, 2))
+                .setGenotype(new Genotype(List.of(0)))
+                .setEnergy(1)
+                .setDailyEnergyCost(1)
+                .spawn();
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(animal), createConfig(2));
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(animal), createConfig());
 
         // When
         simulation.run();

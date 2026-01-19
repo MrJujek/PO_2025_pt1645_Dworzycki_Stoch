@@ -2,7 +2,6 @@ package agh.ics.oop.model;
 
 
 import agh.ics.oop.model.elements.*;
-import agh.ics.oop.model.exception.IncorrectPositionException;
 import agh.ics.oop.model.map.Boundary;
 import agh.ics.oop.model.map.WorldMap;
 import agh.ics.oop.model.util.Vector2d;
@@ -71,7 +70,6 @@ class FastAnimalTest {
         animal.move(map);
 
         // Then
-
         Assertions.assertEquals(new Vector2d(2, 5), animal.getPosition());
         Assertions.assertEquals(energy - dailyEnergyCost, animal.getEnergy());
     }
@@ -93,12 +91,11 @@ class FastAnimalTest {
         animal.move(map);
 
         // Then
-
         Assertions.assertEquals(new Vector2d(2, 4), animal.getPosition());
     }
 
     @Test
-    void shouldDestroyPlantsOnPath() throws IncorrectPositionException {
+    void shouldDestroyPlantsOnPath() {
         // Given
         Vector2d startPos = new Vector2d(2, 2);
         Genotype genotype = new Genotype(new ArrayList<>(List.of(0))); // NORTH
@@ -123,14 +120,13 @@ class FastAnimalTest {
         animal.move(map);
 
         // Then
-
         Assertions.assertTrue(map.wasRemoved(grass1));
         Assertions.assertTrue(map.wasRemoved(grass2));
         Assertions.assertFalse(map.wasRemoved(grass3));
     }
 
     @Test
-    void shouldStopAndConsumeDoubleEnergyOnCollisionInExtraMove() throws IncorrectPositionException {
+    void shouldStopAndConsumeDoubleEnergyOnCollisionInExtraMove() {
         // Given
         Vector2d startPos = new Vector2d(2, 2);
         Genotype genotype = new Genotype(new ArrayList<>(List.of(0))); // NORTH
@@ -143,14 +139,13 @@ class FastAnimalTest {
         FastAnimal animal = new FastAnimal(startPos, genotype, energy, dailyEnergyCost, energyThreshold, additionalMoveChance, maxAdditionalMoves);
         MockMap map = new MockMap(new Boundary(new Vector2d(0, 0), new Vector2d(10, 10)));
 
-        Animal obstacle = new Animal(new Vector2d(2, 4));
+        Animal obstacle = new Animal.Spawner().setPosition(new Vector2d(2, 4)).spawn();
         map.place(obstacle);
 
         // When
         animal.move(map);
 
         // Then
-
         Assertions.assertEquals(new Vector2d(2, 4), animal.getPosition());
         Assertions.assertEquals(energy - 2 * dailyEnergyCost, animal.getEnergy());
     }
@@ -165,8 +160,8 @@ class FastAnimalTest {
         }
 
         @Override
-        public void place(WorldElement object) throws IncorrectPositionException {
-            elements.computeIfAbsent(object.getPosition(), k -> new ArrayList<>()).add(object);
+        public void place(WorldElement object) {
+            elements.computeIfAbsent(object.getPosition(), _ -> new ArrayList<>()).add(object);
         }
 
         @Override
@@ -195,7 +190,7 @@ class FastAnimalTest {
         @Override
         public WorldElement objectAt(Vector2d position) {
             List<WorldElement> list = elements.get(position);
-            return (list != null && !list.isEmpty()) ? list.get(0) : null;
+            return (list != null && !list.isEmpty()) ? list.getFirst() : null;
         }
 
         @Override

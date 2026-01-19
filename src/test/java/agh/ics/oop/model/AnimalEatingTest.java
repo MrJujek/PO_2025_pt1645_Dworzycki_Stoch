@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AnimalEatingTest {
 
-    private SimulationConfiguration createConfig(int days) {
+    private SimulationConfiguration createConfig() {
         return new SimulationConfiguration(
                 10, 10,
                 10,
@@ -26,7 +26,7 @@ class AnimalEatingTest {
                 0,
                 0,
                 5,
-                days,
+                1,
                 1,
                 5,
                 2,
@@ -50,9 +50,15 @@ class AnimalEatingTest {
 
         Vector2d animalStartPos = targetGrassPos.subtract(MapDirection.NORTH.toUnitVector());
 
-        Animal animal = new Animal(MapDirection.NORTH, animalStartPos, new Genotype(List.of(0)), 10, 1);
+        Animal animal = new Animal.Spawner()
+                .setDirection(MapDirection.NORTH)
+                .setPosition(animalStartPos)
+                .setGenotype(new Genotype(List.of(0)))
+                .setEnergy(10)
+                .setDailyEnergyCost(1)
+                .spawn();
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(animal), createConfig(1));
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(animal), createConfig());
 
         // When
         simulation.run();
@@ -82,10 +88,22 @@ class AnimalEatingTest {
 
         Vector2d startPos = targetGrassPos.subtract(MapDirection.NORTH.toUnitVector());
 
-        Animal strong = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0, 0, 0, 0, 0, 0, 0)), 20, 1);
-        Animal weak = new Animal(MapDirection.NORTH, startPos, new Genotype(List.of(0, 0, 0, 0, 0, 0, 0)), 5, 1);
+        Animal strong = new Animal.Spawner()
+                .setDirection(MapDirection.NORTH)
+                .setPosition(startPos)
+                .setGenotype(new Genotype(List.of(0, 0, 0, 0, 0, 0, 0)))
+                .setEnergy(20)
+                .setDailyEnergyCost(1)
+                .spawn();
+        Animal weak = new Animal.Spawner()
+                .setDirection(MapDirection.NORTH)
+                .setPosition(startPos)
+                .setGenotype(new Genotype(List.of(0, 0, 0, 0, 0, 0, 0)))
+                .setEnergy(5)
+                .setDailyEnergyCost(1)
+                .spawn();
 
-        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(strong, weak), createConfig(1));
+        Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, List.of(strong, weak), createConfig());
 
         // When
         simulation.run();

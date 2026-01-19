@@ -12,17 +12,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 class AnimalTest {
-    private final MoveValidator<Vector2d> validator = new MoveValidator<>() {
-        @Override
-        public boolean canMoveTo(Vector2d pos) {
-            return pos.precedes(new Vector2d(4, 4)) && pos.follows(new Vector2d(0, 0));
-        }
-    };
+    private final MoveValidator<Vector2d> validator = pos -> pos.precedes(new Vector2d(4, 4)) && pos.follows(new Vector2d(0, 0));
 
     @Test
     void isAtDefaultPosition() {
         //given
-        Animal defaultAnimal = new Animal();
+        Animal defaultAnimal = new Animal.Spawner().spawn();
 
         //then
         Assertions.assertTrue(defaultAnimal.isAt(new Vector2d(2, 2)));
@@ -31,7 +26,7 @@ class AnimalTest {
     @Test
     void isAtChangedPosition() {
         //given
-        Animal defaultAnimal = new Animal(new Vector2d(3, 4));
+        Animal defaultAnimal = new Animal.Spawner().setPosition(new Vector2d(3, 4)).spawn();
 
         //then
         Assertions.assertTrue(defaultAnimal.isAt(new Vector2d(3, 4)));
@@ -40,8 +35,8 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardToTheLeft() {
         //given
-        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(6)));
-        Animal animal = new Animal(new Vector2d(0, 2), genotype);
+        Genotype genotype = new Genotype(new ArrayList<>(List.of(6)));
+        Animal animal = new Animal.Spawner().setPosition(new Vector2d(0, 2)).setGenotype(genotype).spawn();
 
         //then
         animal.move(validator);
@@ -53,8 +48,8 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardUp() {
         //given
-        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(2)));
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(0, 4), genotype);
+        Genotype genotype = new Genotype(new ArrayList<>(List.of(2)));
+        Animal animal = new Animal.Spawner().setDirection(MapDirection.WEST).setPosition(new Vector2d(0, 4)).setGenotype(genotype).spawn();
 
         //then
         animal.move(validator);
@@ -66,9 +61,9 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardToTheRight() {
         //given
-        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(2)));
+        Genotype genotype = new Genotype(new ArrayList<>(List.of(2)));
 
-        Animal animal = new Animal(new Vector2d(4, 2), genotype);
+        Animal animal = new Animal.Spawner().setPosition(new Vector2d(4, 2)).setGenotype(genotype).spawn();
 
         //then
         animal.move(validator);
@@ -80,8 +75,8 @@ class AnimalTest {
     @Test
     void turnAndMoveAnimalOutOfBoardDown() {
         //given
-        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(6)));
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 0), genotype);
+        Genotype genotype = new Genotype(new ArrayList<>(List.of(6)));
+        Animal animal = new Animal.Spawner().setDirection(MapDirection.WEST).setPosition(new Vector2d(2, 0)).setGenotype(genotype).spawn();
 
         //then
         animal.move(validator);
@@ -94,8 +89,8 @@ class AnimalTest {
     @Test
     void turnAnimalAndMoveForward() {
         //given
-        Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(7)));
-        Animal animal = new Animal(MapDirection.WEST, new Vector2d(2, 2), genotype);
+        Genotype genotype = new Genotype(new ArrayList<>(List.of(7)));
+        Animal animal = new Animal.Spawner().setDirection(MapDirection.WEST).setPosition(new Vector2d(2, 2)).setGenotype(genotype).spawn();
 
         //then
         animal.move(validator);

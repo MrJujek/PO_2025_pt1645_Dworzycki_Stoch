@@ -49,7 +49,8 @@ class SimulationTest {
     @Test
     void simulateTwoAnimalsWithoutMoves() {
         // given
-        List<WorldElement> animals = Stream.of(new Vector2d(2, 2), new Vector2d(3, 4)).map(Animal::new)
+        List<WorldElement> animals = Stream.of(new Vector2d(2, 2), new Vector2d(3, 4))
+                .map(pos -> new Animal.Spawner().setPosition(pos).spawn())
                 .collect(Collectors.toList());
 
         // when
@@ -72,7 +73,11 @@ class SimulationTest {
     void simulateOneAnimalWithMoves() {
         // given
         Genotype genotype = new Genotype(new ArrayList<Integer>(List.of(0, 0, 4, 0)));
-        Animal animal = new Animal(new Vector2d(0, 0), genotype);
+        Animal animal = new Animal.Spawner()
+                .setPosition(new Vector2d(0, 0))
+                .setGenotype(genotype)
+                .spawn();
+
         List<WorldElement> animals = new ArrayList<WorldElement>(List.of(animal));
 
         // when
@@ -107,8 +112,8 @@ class SimulationTest {
     void AnimalPlacementOnOccupiedPosition() {
         // given
         Vector2d position = new Vector2d(2, 2);
-        Animal animal1 = new Animal(position);
-        Animal animal2 = new Animal(position);
+        Animal animal1 = new Animal.Spawner().setPosition(position).spawn();
+        Animal animal2 = new Animal.Spawner().setPosition(position).spawn();
 
         // when
         try {
@@ -126,8 +131,16 @@ class SimulationTest {
     @Test
     void AnimalsCanOccupySamePositionAfterMove() {
         // given
-        Animal animal1 = new Animal(MapDirection.SOUTH, new Vector2d(2, 2), new Genotype(List.of(0, 0, 0, 0, 0, 0)));
-        Animal animal2 = new Animal(MapDirection.NORTH, new Vector2d(2, 0), new Genotype(List.of(0, 0, 0, 0, 0, 0)));
+        Animal animal1 = new Animal.Spawner()
+                .setDirection(MapDirection.SOUTH)
+                .setPosition(new Vector2d(2, 2))
+                .setGenotype(new Genotype(List.of(0, 0, 0, 0, 0, 0)))
+                .spawn();
+        Animal animal2 = new Animal.Spawner()
+                .setDirection(MapDirection.NORTH)
+                .setPosition(new Vector2d(2, 0))
+                .setGenotype(new Genotype(List.of(0, 0, 0, 0, 0, 0)))
+                .spawn();
 
         List<WorldElement> animals = new ArrayList<>(List.of(animal1, animal2));
 

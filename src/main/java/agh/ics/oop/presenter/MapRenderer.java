@@ -52,7 +52,7 @@ public class MapRenderer {
         this.animalEnergyBarDLCConfiguration = animalEnergyBarDLCConfiguration;
     }
 
-    public void render(WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation) {
+    public void render(WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation, Animal selectedAnimal) {
         if (worldMap == null) {
             return;
         }
@@ -88,8 +88,8 @@ public class MapRenderer {
         double offsetY = (canvasHeight - mapPixelHeight) / 2;
 
         drawBackground(gc, minX, minY, maxX, maxY, worldMap, cellSize, offsetX, offsetY);
-        drawAxis(gc, minX, maxY, cols, rows, cellSize, offsetX, offsetY);
-        drawObjects(gc, minX, maxY, worldMap, simulation, cellSize, offsetX, offsetY);
+        drawObjects(gc, minX, maxY, worldMap, simulation, selectedAnimal, cellSize, offsetX, offsetY);
+
 
         if (!imagesLoaded) {
             drawGridLines(gc, mapPixelWidth, mapPixelHeight, cols, rows, cellSize, offsetX, offsetY);
@@ -207,9 +207,9 @@ public class MapRenderer {
         }
     }
 
-    private void drawObjects(GraphicsContext gc, double minX, double maxY, WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation, double cellSize, double offsetX, double offsetY) {
+    private void drawObjects(GraphicsContext gc, double minX, double maxY, WorldMap<WorldElement, Vector2d> worldMap, Simulation<WorldElement, Vector2d> simulation, Animal selectedAnimal, double cellSize, double offsetX, double offsetY) {
         configureFont(gc, Color.RED);
-
+        gc.setStroke(Color.RED);
         Genotype popularGenotype = null;
         if (simulation != null) {
             popularGenotype = simulation.getMostPopularGenotype();
@@ -229,12 +229,35 @@ public class MapRenderer {
             double drawX = (position.getX() - minX) * cellSize + offsetX;
             double drawY = (maxY - position.getY()) * cellSize + offsetY;
 
+            if (cellSize < 15) {
+                if (element instanceof Animal animal) {
+                    if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
+                        gc.setFill(Color.GOLD);
+                    } else {
+                        gc.setFill(Color.RED);
+                    }
+                    gc.fillRect(drawX, drawY, cellSize, cellSize);
+                    if (element.equals(selectedAnimal)) {
+                        gc.strokeOval(drawX, drawY, cellSize, cellSize);
+                    }
+                } else if (element instanceof Grass) {
+                    gc.setFill(Color.DARKGREEN);
+                    gc.fillRect(drawX, drawY, cellSize, cellSize);
+                } else {
+                    gc.setFill(Color.BLUE);
+                    gc.fillRect(drawX, drawY, cellSize, cellSize);
+                }
+                continue;
+            }
+
             if (element instanceof Animal animal) {
                 if (popularGenotype != null && popularGenotype.equals(animal.getGenotype())) {
                     gc.setFill(Color.GOLD);
                     gc.fillOval(drawX, drawY, cellSize, cellSize);
                 }
-
+                if (element.equals(selectedAnimal)) {
+                    gc.strokeOval(drawX, drawY, cellSize, cellSize);
+                }
                 if (animalEnergyBarDLCConfiguration != null) {
                     double energyBar = ((float) animal.getEnergy() / configuration.initialEnergy());
 

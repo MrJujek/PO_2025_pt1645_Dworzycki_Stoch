@@ -15,7 +15,7 @@ public class ClassicMap extends AbstractWorldMap {
 
     public ClassicMap(int mapWidth, int mapHeight, int grassCount, double jungleSpawnProbability) {
         this.boundary = new Boundary(new Vector2d(0, 0), new Vector2d(mapWidth, mapHeight));
-        this.jungleBoundary = new Boundary(new Vector2d((int) (mapWidth * 0.4), (int) (mapHeight * 0.4)), new Vector2d((int) (mapWidth * 0.6), (int) (mapHeight * 0.6)));
+        this.jungleBoundary = new Boundary(new Vector2d(0, (int) (mapHeight * 0.4)), new Vector2d(mapWidth, (int) (mapHeight * 0.6)));
         this.jungleSpawnProbability = jungleSpawnProbability;
         growPlants(grassCount);
     }

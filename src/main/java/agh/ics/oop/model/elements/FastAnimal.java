@@ -16,7 +16,12 @@ public class FastAnimal extends Animal {
         this.maximumAdditionalMoves = maximumAdditionalMoves + 1;
         this.AdditionalMoveChance = AdditionalMoveChance;
         this.energyThreshold = energyThreshold;
-        super(position, genotype, energy, dailyEnergyCost);
+
+        super(new Spawner()
+                .setPosition(position)
+                .setGenotype(genotype)
+                .setEnergy(energy)
+                .setDailyEnergyCost(dailyEnergyCost));
     }
 
     @Override

@@ -11,14 +11,14 @@
             fx:controller="agh.ics.oop.presenter.SimulationPresenter">
     <top>
         <VBox spacing="10" alignment="CENTER" style="-fx-padding: 10">
-            <Label fx:id="moveInfoLabel" text="Simulation not started" textFill="dodgerblue"/>
+            <Label fx:id="dayLabel" text="Simulation not started" textFill="dodgerblue"/>
             <Button fx:id="simulationPauseButton" text="||" onAction="#onSimulationPauseClicked"/>
         </VBox>
     </top>
 
     <center>
-        <Pane fx:id="mapContainer" style="-fx-background-color: lightgrey">
-            <Canvas fx:id="mapCanvas" width="500" height="500"/>
+        <Pane fx:id="mapContainer" style="-fx-background-color: gray">
+            <Canvas fx:id="mapCanvas" width="500" height="500" onMouseClicked="#onMapClicked"/>
         </Pane>
     </center>
 
@@ -39,7 +39,7 @@
     </bottom>
 
     <left>
-        <VBox spacing="10" alignment="TOP_LEFT"
+        <VBox spacing="10"
               style="-fx-padding: 10; -fx-background-color: lightgrey; -fx-border-width: 0 0 0 1" minWidth="200">
             <Label text="Simulation Statistics" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
             <Label text="Animals:"/>
@@ -57,4 +57,26 @@
                    style="-fx-font-size: 10px;"/>
         </VBox>
     </left>
+    <right>
+        <VBox spacing="10"
+              style="-fx-padding: 10; -fx-background-color: lightgrey; -fx-border-width: 0 0 0 1" minWidth="200">
+            <Label text="Selected Animal Statistics" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <Label text="Energy:"/>
+            <Label fx:id="animalEnergyLabel" text="0" style="-fx-font-weight: bold;"/>
+            <Label text="Age:"/>
+            <Label fx:id="animalAgeLabel" text="0" style="-fx-font-weight: bold;"/>
+            <Label text="Number of children:"/>
+            <Label fx:id="animalChildCountLabel" text="0" style="-fx-font-weight: bold;"/>
+            <Label text="Genotype:"/>
+            <Label fx:id="animalGenotypeLabel" text="0.0" style="-fx-font-weight: bold;"/>
+            <Label text="Active gen:"/>
+            <Label fx:id="animalActiveGenLabel" text="0.0" style="-fx-font-weight: bold;"/>
+            <Label text="Plants eaten:"/>
+            <Label fx:id="animalPlantsEatenLabel" text="0.0" style="-fx-font-weight: bold;"/>
+            <Label text="Descendants:"/>
+            <Label fx:id="animalDescendantsCountLabel" text="0.0" style="-fx-font-weight: bold;"/>
+            <Label text="Died at day:"/>
+            <Label fx:id="animalDiedAtLabel" text="0.0" style="-fx-font-weight: bold;"/>
+        </VBox>
+    </right>
 </BorderPane>

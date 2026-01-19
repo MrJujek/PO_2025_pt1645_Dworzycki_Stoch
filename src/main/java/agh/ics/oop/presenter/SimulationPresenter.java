@@ -5,10 +5,12 @@ import agh.ics.oop.model.elements.Animal;
 import agh.ics.oop.model.elements.FastAnimal;
 import agh.ics.oop.model.elements.Genotype;
 import agh.ics.oop.model.elements.WorldElement;
+import agh.ics.oop.model.map.Boundary;
 import agh.ics.oop.model.map.WorldMap;
 import agh.ics.oop.model.simulation.MapChangeListener;
 import agh.ics.oop.model.simulation.SimulationEngine;
 import agh.ics.oop.model.statistics.DailyStat;
+import agh.ics.oop.model.util.AnimalComparator;
 import agh.ics.oop.model.util.Vector2d;
 import agh.ics.oop.presenter.charts.SimulationChartPresenter;
 import agh.ics.oop.simulation.Simulation;
@@ -19,16 +21,34 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class SimulationPresenter implements MapChangeListener {
     @FXML
-    private Label moveInfoLabel;
+    private Label animalActiveGenLabel;
+    @FXML
+    private Label animalDescendantsCountLabel;
+    @FXML
+    private Label animalDiedAtLabel;
+    @FXML
+    private Label animalPlantsEatenLabel;
+    @FXML
+    private Label animalEnergyLabel;
+    @FXML
+    private Label animalAgeLabel;
+    @FXML
+    private Label animalChildCountLabel;
+    @FXML
+    private Label animalGenotypeLabel;
+    @FXML
+    private Label dayLabel;
     @FXML
     private Pane mapContainer;
     @FXML
@@ -67,6 +87,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     private SimulationChartPresenter chartPresenter;
     private MapRenderer mapRenderer;
+    private Animal selectedAnimal;
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
@@ -130,8 +151,16 @@ public class SimulationPresenter implements MapChangeListener {
             animals = Stream.generate(() -> {
                 Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
                 Genotype genotype = new Genotype(configuration.genomeLength());
-                return new Animal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost());
+
+                return new Animal.Spawner()
+                        .setPosition(position)
+                        .setGenotype(genotype)
+                        .setEnergy(configuration.initialEnergy())
+                        .setDailyEnergyCost(configuration.dailyEnergyCost())
+                        .spawn();
+
             }).limit(configuration.animalCount()).collect(Collectors.toList());
+
         } else {
             animals = Stream.generate(() -> {
                 Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
@@ -139,6 +168,7 @@ public class SimulationPresenter implements MapChangeListener {
                 return new FastAnimal(position, genotype, configuration.initialEnergy(), configuration.dailyEnergyCost(), fastDLCConfiguration.energyThreshold(), fastDLCConfiguration.AdditionalMoveChance(), fastDLCConfiguration.maximumAdditionalMoves());
             }).limit(configuration.animalCount()).collect(Collectors.toList());
         }
+
         simulation = new Simulation<>(worldMap, animals, configuration);
 
         if (CSVExportDLCConfig != null) {
@@ -160,6 +190,50 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     @FXML
+    private void onMapClicked(MouseEvent event) {
+        final double PADDING = 20.0;
+
+        int x = (int) event.getX();
+        int y = (int) event.getY();
+
+        double availableWidth = mapCanvas.getWidth() - 2 * PADDING;
+        double availableHeight = mapCanvas.getHeight() - 2 * PADDING;
+
+        Boundary bounds = worldMap.getCurrentBounds();
+        int minX = bounds.lowerLeft().getX();
+        int minY = bounds.lowerLeft().getY();
+        int maxX = bounds.upperRight().getX();
+        int maxY = bounds.upperRight().getY();
+
+        int cols = maxX - minX + 1;
+        int rows = maxY - minY + 1;
+
+        double cellSize = Math.min(availableWidth / cols, availableHeight / rows);
+
+        double mapPixelWidth = cols * cellSize;
+        double mapPixelHeight = rows * cellSize;
+
+        double offsetX = (mapCanvas.getWidth() - mapPixelWidth) / 2;
+        double offsetY = (mapCanvas.getHeight() - mapPixelHeight) / 2;
+
+        x -= (int) offsetX;
+        y -= (int) offsetY;
+        y = (int) mapPixelHeight - y;
+
+        Vector2d cellId = new Vector2d(Math.floorDiv(x, (int) cellSize), Math.floorDiv(y, (int) cellSize));
+
+        List<WorldElement> objects = simulation.getObjectsAt(cellId);
+        List<Animal> filteredAnimals = objects.stream().filter(element -> element instanceof Animal)
+                .map(e -> (Animal) e)
+                .sorted(new AnimalComparator().reversed()).toList();
+        if (!filteredAnimals.isEmpty()) {
+            selectedAnimal = filteredAnimals.getFirst();
+        } else {
+            selectedAnimal = null;
+        }
+    }
+
+    @FXML
     private void onSimulationPauseClicked() {
         allPaused = !allPaused;
         engine.setAllPaused(allPaused);
@@ -172,7 +246,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void drawMap() {
         if (mapRenderer != null) {
-            mapRenderer.render(worldMap, simulation);
+            mapRenderer.render(worldMap, simulation, selectedAnimal);
         }
     }
 
@@ -180,7 +254,7 @@ public class SimulationPresenter implements MapChangeListener {
     public void mapChanged(WorldMap<?, ?> worldMap, String message) {
         Platform.runLater(() -> {
             drawMap();
-            moveInfoLabel.setText(message);
+            dayLabel.setText("Day: " + simulation.getCurrentDay());
             updateStats();
         });
     }
@@ -218,6 +292,26 @@ public class SimulationPresenter implements MapChangeListener {
             DailyStat stat = new DailyStat(day, animals, plants, freeFields, energy, lifespan);
 
             chartPresenter.onNewData(stat);
+        }
+        if (selectedAnimal != null) {
+            animalAgeLabel.setText(String.valueOf(selectedAnimal.getAge()));
+            animalEnergyLabel.setText(String.valueOf(selectedAnimal.getEnergy()));
+            animalGenotypeLabel.setText(String.valueOf(selectedAnimal.getGenotype()));
+            animalChildCountLabel.setText(String.valueOf(selectedAnimal.getChildren()));
+            animalDescendantsCountLabel.setText(String.valueOf(selectedAnimal.getDescendants()));
+            animalPlantsEatenLabel.setText(String.valueOf(selectedAnimal.getPlantsEaten()));
+            animalActiveGenLabel.setText(String.valueOf(selectedAnimal.getActiveGen()));
+            if (selectedAnimal.isDead() && Objects.equals(animalDiedAtLabel.getText(), "-")) {
+                animalDiedAtLabel.setText(String.valueOf(simulation.getCurrentDay()));
+            }
+        } else {
+            animalAgeLabel.setText("");
+            animalEnergyLabel.setText("");
+            animalGenotypeLabel.setText("");
+            animalChildCountLabel.setText("");
+            animalDescendantsCountLabel.setText("");
+            animalPlantsEatenLabel.setText("");
+            animalDiedAtLabel.setText("-");
         }
     }
 }
