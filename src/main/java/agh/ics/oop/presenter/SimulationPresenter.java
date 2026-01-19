@@ -21,6 +21,7 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.control.Slider;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
@@ -73,6 +74,8 @@ public class SimulationPresenter implements MapChangeListener {
     private MenuButton metricMenuButton;
     @FXML
     private LineChart<Number, Number> statsChart;
+    @FXML
+    private Slider simulationSpeedSlider;
 
     private WorldMap<WorldElement, Vector2d> worldMap;
     private SimulationConfiguration configuration;
@@ -140,6 +143,13 @@ public class SimulationPresenter implements MapChangeListener {
 
         mapCanvas.widthProperty().addListener((_, _, _) -> drawMap());
         mapCanvas.heightProperty().addListener((_, _, _) -> drawMap());
+
+        simulationSpeedSlider.valueProperty().addListener((_, _, newVal) -> {
+            if (simulation != null) {
+                int delay = 1010 - newVal.intValue();
+                simulation.setDelay(delay);
+            }
+        });
     }
 
     public void runSimulation() {

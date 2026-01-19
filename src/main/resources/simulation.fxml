@@ -13,6 +13,11 @@
         <VBox spacing="10" alignment="CENTER" style="-fx-padding: 10">
             <Label fx:id="dayLabel" text="Simulation not started" textFill="dodgerblue"/>
             <Button fx:id="simulationPauseButton" text="||" onAction="#onSimulationPauseClicked"/>
+            <HBox spacing="10" alignment="CENTER">
+                <Label text="Slow"/>
+                <Slider fx:id="simulationSpeedSlider" min="10" max="1000" value="500"/>
+                <Label text="Fast"/>
+            </HBox>
         </VBox>
     </top>
 

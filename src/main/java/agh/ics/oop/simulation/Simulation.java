@@ -26,6 +26,7 @@ public class Simulation<T, P> implements Runnable {
     private int totalDeadAnimalAge = 0;
     private StatisticsSaver statisticsSaver;
     private int currentDay = 0;
+    private volatile int delay = 500;
 
     public Simulation(WorldMap<T, P> map, List<T> objectsToPlace, SimulationConfiguration configuration) {
         this.map = map;
@@ -90,7 +91,7 @@ public class Simulation<T, P> implements Runnable {
             }
 
             try {
-                Thread.sleep(500);
+                Thread.sleep(delay);
             } catch (InterruptedException e) {
                 IO.println("Simulation interrupted");
                 break;
@@ -98,6 +99,10 @@ public class Simulation<T, P> implements Runnable {
         }
 
         IO.println("Simulation ended");
+    }
+
+    public void setDelay(int delay) {
+        this.delay = delay;
     }
 
     public List<T> getObjectsAt(P position) {
