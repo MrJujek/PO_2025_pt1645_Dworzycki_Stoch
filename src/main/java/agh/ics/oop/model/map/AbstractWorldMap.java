@@ -171,8 +171,9 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                         .setGenotype(childGenotype)
                         .setEnergy(childEnergy)
                         .setDailyEnergyCost(parent1.getDailyEnergyCost())
+                        .setParents(parent1, parent2)
                         .spawn();
-                
+
                 children.add(child);
 
                 parent1.incrementChildren();

@@ -6,12 +6,18 @@ import agh.ics.oop.model.map.WorldMap;
 import agh.ics.oop.model.util.MoveValidator;
 import agh.ics.oop.model.util.Vector2d;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Animal implements WorldElement {
     final protected Genotype genotype;
     protected MapDirection direction;
     protected Vector2d position;
     protected int energy;
     protected int dailyEnergyCost;
+    protected int descendants = 0;
+    protected int plantsEaten = 0;
+    protected List<Animal> parents;
 
     protected int children = 0;
     protected int age = 0;
@@ -22,6 +28,7 @@ public class Animal implements WorldElement {
         this.genotype = spawner.genotype;
         this.energy = spawner.energy;
         this.dailyEnergyCost = spawner.dailyEnergyCost;
+        this.parents = spawner.parents;
     }
 
     @Override
@@ -60,6 +67,12 @@ public class Animal implements WorldElement {
 
     public void incrementChildren() {
         this.children++;
+        incrementDescendants();
+    }
+
+    public void incrementDescendants() {
+        this.descendants++;
+        parents.forEach(Animal::incrementDescendants);
     }
 
     public void incrementAge() {
@@ -68,6 +81,15 @@ public class Animal implements WorldElement {
 
     public void eat(int energy) {
         this.energy += energy;
+        this.plantsEaten++;
+    }
+
+    public int getDescendants() {
+        return this.descendants;
+    }
+
+    public int getPlantsEaten() {
+        return this.plantsEaten;
     }
 
     public void subtractEnergy(int energy) {
@@ -80,6 +102,10 @@ public class Animal implements WorldElement {
 
     public int getDailyEnergyCost() {
         return this.dailyEnergyCost;
+    }
+
+    public int getActiveGen() {
+        return genotype.getActiveGene();
     }
 
     public void move(MoveValidator<Vector2d> validator) {
@@ -123,6 +149,7 @@ public class Animal implements WorldElement {
         protected Vector2d position = new Vector2d(2, 2);
         protected int energy = 10;
         protected int dailyEnergyCost = 1;
+        protected List<Animal> parents = new ArrayList<>(2);
 
         public Spawner() {
         }
@@ -144,6 +171,12 @@ public class Animal implements WorldElement {
 
         public Spawner setEnergy(int energy) {
             this.energy = energy;
+            return this;
+        }
+
+        public Spawner setParents(Animal p1, Animal p2) {
+            this.parents.add(p1);
+            this.parents.add(p2);
             return this;
         }
 

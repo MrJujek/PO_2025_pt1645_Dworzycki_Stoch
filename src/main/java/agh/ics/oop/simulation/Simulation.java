@@ -100,6 +100,10 @@ public class Simulation<T, P> implements Runnable {
         IO.println("Simulation ended");
     }
 
+    public List<T> getObjectsAt(P position) {
+        return map.getElementsAt(position);
+    }
+
     public void deleteDeadAnimals() {
         List<T> deadObjects = new ArrayList<>();
 

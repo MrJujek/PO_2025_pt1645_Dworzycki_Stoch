@@ -8,6 +8,10 @@ public class Genotype {
     private final List<Integer> genotype;
     private int activeGene = 0;
 
+    public int getActiveGene() {
+        return genotype.get(activeGene);
+    }
+
     public Genotype(int numGene) {
         List<Integer> temp = new ArrayList<>();
         Random rand = new Random();
