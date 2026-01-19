@@ -10,6 +10,7 @@ import agh.ics.oop.model.map.WorldMap;
 import agh.ics.oop.model.simulation.MapChangeListener;
 import agh.ics.oop.model.simulation.SimulationEngine;
 import agh.ics.oop.model.statistics.DailyStat;
+import agh.ics.oop.model.util.AnimalComparator;
 import agh.ics.oop.model.util.Vector2d;
 import agh.ics.oop.presenter.charts.SimulationChartPresenter;
 import agh.ics.oop.simulation.Simulation;
@@ -25,10 +26,27 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class SimulationPresenter implements MapChangeListener {
+    @FXML
+    private Label animalActiveGenLabel;
+    @FXML
+    private Label animalDescendantsCountLabel;
+    @FXML
+    private Label animalDiedAtLabel;
+    @FXML
+    private Label animalPlantsEatenLabel;
+    @FXML
+    private Label animalEnergyLabel;
+    @FXML
+    private Label animalAgeLabel;
+    @FXML
+    private Label animalChildCountLabel;
+    @FXML
+    private Label animalGenotypeLabel;
     @FXML
     private Label dayLabel;
     @FXML
@@ -69,6 +87,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     private SimulationChartPresenter chartPresenter;
     private MapRenderer mapRenderer;
+    private Animal selectedAnimal;
 
     public void setWorldMap(WorldMap<WorldElement, Vector2d> worldMap) {
         this.worldMap = worldMap;
@@ -132,7 +151,7 @@ public class SimulationPresenter implements MapChangeListener {
             animals = Stream.generate(() -> {
                 Vector2d position = new Vector2d((int) (Math.random() * configuration.mapWidth()), (int) (Math.random() * configuration.mapHeight()));
                 Genotype genotype = new Genotype(configuration.genomeLength());
-                
+
                 return new Animal.Spawner()
                         .setPosition(position)
                         .setGenotype(genotype)
@@ -199,10 +218,19 @@ public class SimulationPresenter implements MapChangeListener {
 
         x -= (int) offsetX;
         y -= (int) offsetY;
+        y = (int) mapPixelHeight - y;
 
         Vector2d cellId = new Vector2d(Math.floorDiv(x, (int) cellSize), Math.floorDiv(y, (int) cellSize));
 
-        List<WorldElement> objects = simulation.getObjects();
+        List<WorldElement> objects = simulation.getObjectsAt(cellId);
+        List<Animal> filteredAnimals = objects.stream().filter(element -> element instanceof Animal)
+                .map(e -> (Animal) e)
+                .sorted(new AnimalComparator().reversed()).toList();
+        if (!filteredAnimals.isEmpty()) {
+            selectedAnimal = filteredAnimals.getFirst();
+        } else {
+            selectedAnimal = null;
+        }
     }
 
     @FXML
@@ -218,7 +246,7 @@ public class SimulationPresenter implements MapChangeListener {
 
     public void drawMap() {
         if (mapRenderer != null) {
-            mapRenderer.render(worldMap, simulation);
+            mapRenderer.render(worldMap, simulation, selectedAnimal);
         }
     }
 
@@ -264,6 +292,26 @@ public class SimulationPresenter implements MapChangeListener {
             DailyStat stat = new DailyStat(day, animals, plants, freeFields, energy, lifespan);
 
             chartPresenter.onNewData(stat);
+        }
+        if (selectedAnimal != null) {
+            animalAgeLabel.setText(String.valueOf(selectedAnimal.getAge()));
+            animalEnergyLabel.setText(String.valueOf(selectedAnimal.getEnergy()));
+            animalGenotypeLabel.setText(String.valueOf(selectedAnimal.getGenotype()));
+            animalChildCountLabel.setText(String.valueOf(selectedAnimal.getChildren()));
+            animalDescendantsCountLabel.setText(String.valueOf(selectedAnimal.getDescendants()));
+            animalPlantsEatenLabel.setText(String.valueOf(selectedAnimal.getPlantsEaten()));
+            animalActiveGenLabel.setText(String.valueOf(selectedAnimal.getActiveGen()));
+            if (selectedAnimal.isDead() && Objects.equals(animalDiedAtLabel.getText(), "-")) {
+                animalDiedAtLabel.setText(String.valueOf(simulation.getCurrentDay()));
+            }
+        } else {
+            animalAgeLabel.setText("");
+            animalEnergyLabel.setText("");
+            animalGenotypeLabel.setText("");
+            animalChildCountLabel.setText("");
+            animalDescendantsCountLabel.setText("");
+            animalPlantsEatenLabel.setText("");
+            animalDiedAtLabel.setText("-");
         }
     }
 }
