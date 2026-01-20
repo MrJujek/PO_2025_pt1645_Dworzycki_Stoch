@@ -6,6 +6,7 @@ import agh.ics.oop.model.elements.WorldElement;
 import agh.ics.oop.model.map.AbstractWorldMap;
 import agh.ics.oop.model.map.ClassicMap;
 import agh.ics.oop.model.simulation.SimulationEngine;
+import agh.ics.oop.model.util.Vector2d;
 import agh.ics.oop.simulation.Simulation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,8 @@ class SimulationEngineTest {
 
     private SimulationConfiguration createConfig() {
         return new SimulationConfiguration(
-                10, 10,
+                10,
+                10,
                 10,
                 1,
                 0,
@@ -44,11 +46,12 @@ class SimulationEngineTest {
 
         for (int i = 0; i < simulationCount; i++) {
             AbstractWorldMap map = new ClassicMap(10, 10, 0, 0.8);
-
-            map.addObserver(((_, _) -> totalUpdates.incrementAndGet()));
-
             List<WorldElement> animals = List.of(new Animal.Spawner().spawn());
-            simulations.add(new Simulation<>(map, animals, createConfig()));
+
+            Simulation<WorldElement, Vector2d> simulation = new Simulation<>(map, animals, createConfig());
+            simulation.addObserver(totalUpdates::incrementAndGet);
+
+            simulations.add(simulation);
         }
 
         // then
@@ -59,6 +62,6 @@ class SimulationEngineTest {
         engine.awaitSimulationsEnd();
 
         // when
-        Assertions.assertEquals(300, totalUpdates.get());
+        Assertions.assertEquals(200, totalUpdates.get());
     }
 }
