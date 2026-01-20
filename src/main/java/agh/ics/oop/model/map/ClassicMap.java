@@ -33,7 +33,6 @@ public class ClassicMap extends AbstractWorldMap {
     public synchronized void remove(WorldElement element) {
         if (element instanceof Grass) {
             grasses.remove(element.getPosition());
-            mapChanged("Removed grass at " + element.getPosition());
         } else {
             super.remove(element);
         }

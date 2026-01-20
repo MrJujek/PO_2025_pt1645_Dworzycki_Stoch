@@ -7,7 +7,7 @@ import agh.ics.oop.model.elements.Genotype;
 import agh.ics.oop.model.elements.WorldElement;
 import agh.ics.oop.model.map.Boundary;
 import agh.ics.oop.model.map.WorldMap;
-import agh.ics.oop.model.simulation.MapChangeListener;
+import agh.ics.oop.model.simulation.DayChangeListener;
 import agh.ics.oop.model.simulation.SimulationEngine;
 import agh.ics.oop.model.statistics.DailyStat;
 import agh.ics.oop.model.util.AnimalComparator;
@@ -31,7 +31,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class SimulationPresenter implements MapChangeListener {
+public class SimulationPresenter implements DayChangeListener {
     @FXML
     private Label animalActiveGenLabel;
     @FXML
@@ -189,7 +189,8 @@ public class SimulationPresenter implements MapChangeListener {
         }
 
         simulation = new Simulation<>(worldMap, animals, configuration);
-
+        simulation.addObserver(this);
+        
         if (CSVExportDLCConfig != null) {
             simulation.enableStatisticsSaver();
         }
@@ -274,7 +275,7 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     @Override
-    public void mapChanged(WorldMap<?, ?> worldMap, String message) {
+    public void dayChanged() {
         Platform.runLater(() -> {
             drawMap();
             dayLabel.setText("Day: " + simulation.getCurrentDay());
