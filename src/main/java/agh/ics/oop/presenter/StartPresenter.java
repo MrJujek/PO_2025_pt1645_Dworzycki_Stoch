@@ -72,10 +72,6 @@ public class StartPresenter {
     private CheckBox ChartsDLC;
     @FXML
     private Button startButton;
-    @FXML
-    private Button saveConfigButton;
-    @FXML
-    private Button loadConfigButton;
 
     @FXML
     public void initialize() {
@@ -110,6 +106,8 @@ public class StartPresenter {
     private void onSimulationStartClicked() {
         DLCConfigurations.clear();
         try {
+            SimulationConfiguration configuration = createSimulationConfiguration();
+
             if (FastAnimalsDLC.isSelected()) {
                 FastAnimalsDLCConfiguration FastConfig = createFastAnimalsDLCConfiguration();
                 DLCConfigurations.add(FastConfig);
@@ -129,10 +127,8 @@ public class StartPresenter {
             }
 
             if (ChartsDLC.isSelected()) {
-                DLCConfigurations.add(new ChartsDLCConfiguration());
+                DLCConfigurations.add(new ChartsDLCConfiguration(configuration.simulationSpan()));
             }
-
-            SimulationConfiguration configuration = createSimulationConfiguration();
 
             ClassicMap map = new ClassicMap(configuration.mapWidth(), configuration.mapHeight(), configuration.plantCount(), configuration.jungleSpawnProbability());
 

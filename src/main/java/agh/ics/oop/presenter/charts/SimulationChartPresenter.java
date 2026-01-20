@@ -125,7 +125,7 @@ public class SimulationChartPresenter {
 
         if (statsChart.getXAxis() instanceof NumberAxis xAxis) {
             if (stat.day() + 5 > xAxis.getUpperBound()) {
-                xAxis.setUpperBound(stat.day() + 5);
+                xAxis.setUpperBound(Math.min(stat.day() + 5, configuration.simulationSpan()));
                 xAxis.setTickUnit(Math.max(1, xAxis.getUpperBound() / 15));
             }
         }
