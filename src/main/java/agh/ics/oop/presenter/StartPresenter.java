@@ -275,7 +275,6 @@ public class StartPresenter {
             }
         }
 
-        map.addObserver(presenter);
 
         Stage stage = new Stage();
         configureStage(stage, viewRoot);

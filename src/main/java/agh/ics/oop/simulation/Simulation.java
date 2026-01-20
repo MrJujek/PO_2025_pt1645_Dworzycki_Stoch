@@ -9,6 +9,7 @@ import agh.ics.oop.model.exception.IncorrectPositionException;
 import agh.ics.oop.model.map.AbstractWorldMap;
 import agh.ics.oop.model.map.Boundary;
 import agh.ics.oop.model.map.WorldMap;
+import agh.ics.oop.model.simulation.DayChangeListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +22,7 @@ public class Simulation<T, P> implements Runnable {
     final private WorldMap<T, P> map;
     final private SimulationConfiguration configuration;
     private final Object lock = new Object();
+    private final List<DayChangeListener> observers = new ArrayList<>();
     private volatile boolean paused = false;
     private int deadAnimalCount = 0;
     private int totalDeadAnimalAge = 0;
@@ -39,6 +41,20 @@ public class Simulation<T, P> implements Runnable {
             } catch (IncorrectPositionException e) {
                 IO.println("Warning: " + e);
             }
+        }
+    }
+
+    public void addObserver(DayChangeListener observer) {
+        observers.add(observer);
+    }
+
+    public void removeObserver(DayChangeListener observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers() {
+        for (DayChangeListener observer : observers) {
+            observer.dayChanged();
         }
     }
 
@@ -87,6 +103,7 @@ public class Simulation<T, P> implements Runnable {
                 if (statisticsSaver != null) {
                     saveStatistics(day);
                 }
+                notifyObservers();
             }
 
             try {
