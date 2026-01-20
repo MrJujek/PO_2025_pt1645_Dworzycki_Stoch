@@ -6,7 +6,6 @@ import agh.ics.oop.model.elements.Genotype;
 import agh.ics.oop.model.elements.WorldElement;
 import agh.ics.oop.model.enums.MapDirection;
 import agh.ics.oop.model.exception.IncorrectPositionException;
-import agh.ics.oop.model.simulation.MapChangeListener;
 import agh.ics.oop.model.util.AnimalComparator;
 import agh.ics.oop.model.util.MapVisualizer;
 import agh.ics.oop.model.util.Vector2d;
@@ -20,22 +19,9 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
 
     private final UUID id = UUID.randomUUID();
 
-    private final List<MapChangeListener> observers = new ArrayList<>();
+
     private final Random random = new Random();
 
-    public void addObserver(MapChangeListener observer) {
-        observers.add(observer);
-    }
-
-    public void removeObserver(MapChangeListener observer) {
-        observers.remove(observer);
-    }
-
-    protected void mapChanged(String message) {
-        for (MapChangeListener observer : observers) {
-            observer.mapChanged(this, message);
-        }
-    }
 
     @Override
     public synchronized void place(WorldElement element) throws IncorrectPositionException {
@@ -48,7 +34,6 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
 
             animals.computeIfAbsent(position, _ -> new ArrayList<>()).add(animal);
 
-            mapChanged("Placed animal at " + position);
         }
     }
 
@@ -65,7 +50,6 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
                     animals.remove(position);
                 }
 
-                mapChanged("Removed animal at " + position);
             }
         }
     }
@@ -95,9 +79,7 @@ public abstract class AbstractWorldMap implements WorldMap<WorldElement, Vector2
 
                 animals.computeIfAbsent(newPosition, _ -> new ArrayList<>()).add(animal);
 
-                mapChanged("Moved animal from " + oldPosition + " to " + newPosition);
             } else if (!oldDirection.equals(newDirection)) {
-                mapChanged("Animal turned from " + oldDirection + " to " + newDirection);
             }
         }
     }
