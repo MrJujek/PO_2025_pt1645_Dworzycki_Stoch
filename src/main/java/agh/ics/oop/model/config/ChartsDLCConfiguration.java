@@ -1,4 +1,4 @@
 package agh.ics.oop.model.config;
 
-public record ChartsDLCConfiguration() implements DLCConfiguration {
+public record ChartsDLCConfiguration(int simulationSpan) implements DLCConfiguration {
 }
