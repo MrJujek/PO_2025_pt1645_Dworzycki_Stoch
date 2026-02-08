@@ -1,0 +1,29 @@
+{
+    "simulationConfiguration": {
+        "mapWidth": 50,
+        "mapHeight": 50,
+        "initialEnergy": 50,
+        "dailyEnergyCost": 5,
+        "dailyPlantGrowth": 2,
+        "plantCount": 10,
+        "animalCount": 30,
+        "genomeLength": 8,
+        "simulationSpan": 1000,
+        "eatenEnergy": 30,
+        "minBreedingEnergy": 40,
+        "breedingCost": 30,
+        "minMutations": 0,
+        "maxMutations": 2,
+        "jungleSpawnProbability": 0.1
+    },
+    "fastAnimalsDLCConfiguration": {
+        "energyThreshold": 50,
+        "additionalMoveChance": 0.2,
+        "maximumAdditionalMoves": 2
+    },
+    "animalEnergyBarDLC": true,
+    "chartDLC": true,
+    "fastAnimalsDLC": false,
+    "CSVExportDLC": false,
+    "graphicsDLC": true
+}
